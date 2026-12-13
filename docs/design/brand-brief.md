@@ -33,7 +33,7 @@ Personality, 1–5: sincerity 5 · competence 3 · sophistication 2 · ruggednes
 ## Section by section
 1. **Top strip:** removed. Address moves to the worship times; prayer to the menu. Facebook and Instagram return to the footer once we have the church's real page addresses.
 2. **Header:** logo and menu, one hairline. Desktop keeps the full menu.
-3. **Lake:** left-aligned, one button. Pause button moves to the top right, clear of the worship times.
+3. **Lake:** left-aligned, one button, and a search bar that opens a picture search of the page. Pause button moves to the top right, clear of the worship times.
 4. **Worship times:** a plain list on cream, not a floating card.
 5. **Photos:** two large ones instead of four small cards.
 6. **Pastor's letter:** kept word for word, still without a portrait.

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/site.css">
   <script src="./js/site.js" defer></script>
+  <script src="./js/search.js" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -21,6 +22,20 @@
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.5A4 4 0 0 1 12 8a4 4 0 0 1 8 1.5C20 15 12 20 12 20z"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9S8 9 8 6.5 12 5 12 9s4-5 4-2.5S12 9 12 9z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7c-2-1.5-5-2-8-2v13c3 0 6 .5 8 2 2-1.5 5-2 8-2V5c-3 0-6 .5-8 2zM12 7v13"/></symbol>
+    <symbol id="i-letter" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c5 5 5 11 0 16M12 4c-5 5-5 11 0 16"/></symbol>
+    <symbol id="i-talk" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-4 4v-4H4z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 9 11 5 20 5c0 9-4 14-11 13M5 19c2-5 5-8 9-9"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V6l10-2v11"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7M6 10v10h12V10M10 20v-6h4v6"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-7 6-7s6 3 6 7M15 5.500a3 3 0 0 1 0 5M17 13.500c2.5.5 4 3 4 6.5"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m15 9-2 4-4 2 2-4z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/></symbol>
   </svg>
 
   <a class="button skip-link" href="#main">Skip to content</a>
@@ -28,6 +43,9 @@
   <header class="site-header">
     <div class="wrap header-row">
       <a class="logo" href="#top"><img src="./assets/logo-horizontal.svg" width="464" height="130" alt="Ramapo Seventh-day Adventist Church, home"></a>
+      <button type="button" class="icon-button search-button" data-open-search aria-label="Search" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
       <button type="button" id="menu-button" class="icon-button menu-button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
         <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
@@ -57,8 +75,12 @@
       </button>
       <div class="wrap">
         <h1 id="hero-title"><span>Growing in Faith,</span> <span>Grounded in Grace,</span> <span>Reaching Out in Love.</span></h1>
-        <p>A warm, multicultural Seventh-day Adventist church family in Rockland County. Join us this Sabbath, Saturday at 9:30&nbsp;AM, at 280&nbsp;Route&nbsp;59, Suffern.</p>
+        <p class="hero-when"><span>Saturdays at 9:30&nbsp;AM</span> <span>280&nbsp;Route&nbsp;59, Suffern</span></p>
         <a class="button button-on-photo" href="#worship">Join us this Sabbath</a>
+        <button type="button" class="search-bar" data-open-search aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <span>Search</span>
+        </button>
       </div>
     </section>
 
@@ -69,10 +91,10 @@
           <p>280 Route 59, Suffern, NY 10901</p>
         </div>
         <ul class="times">
-          <li><span class="time tabular">9:30 AM</span><div><h3>Sabbath School</h3><p class="muted">Saturday · Bible study for all ages</p></div></li>
-          <li><span class="time tabular">11:45 AM</span><div><h3>Divine Worship</h3><p class="muted">Saturday · Sanctuary and bilingual praise</p></div></li>
-          <li><span class="time tabular">4:30 PM</span><div><h3>Adventist Youth</h3><p class="muted">Saturday · Afternoon fellowship</p></div></li>
-          <li><span class="time tabular">7:30 PM</span><div><h3>Midweek Prayer</h3><p class="muted">Wednesday · On Zoom</p></div></li>
+          <li id="time-bible" data-find="Worship times" data-icon="clock" data-keys="saturday sabado escuela sabatica"><span class="time tabular">9:30 AM</span><div><h3>Sabbath School</h3><p class="muted">Saturday · Bible study for all ages</p></div></li>
+          <li id="time-worship" data-find="Worship times" data-icon="clock" data-keys="address location directions parking where when suffern church service sermon saturday sabado culto adoracion horario"><span class="time tabular">11:45 AM</span><div><h3>Divine Worship</h3><p class="muted">Saturday · Sanctuary and bilingual praise</p></div></li>
+          <li id="time-youth" data-find="Worship times" data-icon="clock" data-keys="ay teens young saturday jovenes"><span class="time tabular">4:30 PM</span><div><h3>Adventist Youth</h3><p class="muted">Saturday · Afternoon fellowship</p></div></li>
+          <li id="time-prayer" data-find="Worship times" data-icon="clock" data-keys="zoom online oracion miercoles"><span class="time tabular">7:30 PM</span><div><h3>Midweek Prayer</h3><p class="muted">Wednesday · On Zoom</p></div></li>
         </ul>
       </div>
     </section>
@@ -81,11 +103,11 @@
       <div class="wrap">
         <div class="section-head"><h2 id="experience-title">Experience Ramapo</h2></div>
         <div class="photos">
-          <figure>
+          <figure id="sabbath-worship" data-find="Church" data-thumb="./assets/thumbs/photo-bible.webp" data-full="./assets/photo-bible-800.webp" data-keys="visit first time church visita">
             <img src="./assets/photo-bible-1344.webp" srcset="./assets/photo-bible-800.webp 800w, ./assets/photo-bible-1344.webp 1344w" sizes="(min-width: 700px) 50vw, 100vw" width="1344" height="756" loading="lazy" alt="Open Bible on a wooden table in window light">
             <figcaption><h3>Sabbath worship</h3><p class="muted">Bible study and bilingual praise</p></figcaption>
           </figure>
-          <figure>
+          <figure id="health-outreach" data-find="Church" data-thumb="./assets/thumbs/photo-table.webp" data-full="./assets/photo-table-800.webp" data-keys="food wellness salud comida">
             <img src="./assets/photo-table-1344.webp" srcset="./assets/photo-table-800.webp 800w, ./assets/photo-table-1344.webp 1344w" sizes="(min-width: 700px) 50vw, 100vw" width="1344" height="756" loading="lazy" alt="Fruit and greens laid out on a wooden table">
             <figcaption><h3>Health and outreach</h3><p class="muted">Whole-person wellness and care</p></figcaption>
           </figure>
@@ -94,7 +116,7 @@
     </section>
 
     <!-- A written letter, deliberately without a portrait -->
-    <section id="pastor" class="section">
+    <section id="pastor" class="section" data-find="Church" data-icon="letter" data-keys="michel-ange ducheine pastor leader welcome letter bienvenida">
       <div class="wrap">
         <div class="section-head"><h2>Welcome to our church family</h2></div>
         <figure class="letter">
@@ -114,7 +136,7 @@
           <p class="muted">Choose an event to see its flyer.</p>
         </div>
         <div class="events">
-          <a class="feature" href="./assets/flyers/mens-ministry-dec-19.webp" data-flyer="Men’s Ministry Sabbath">
+          <a class="feature" href="./assets/flyers/mens-ministry-dec-19.webp" data-find="Events" data-thumb="./assets/thumbs/mens-ministry-dec-19.webp" data-keys="men hombres" data-flyer="Men’s Ministry Sabbath">
             <img src="./assets/flyers/mens-ministry-dec-19-800.webp" width="800" height="1036" loading="lazy" alt="">
             <span class="feature-text">
               <span class="label tabular">Saturday, Dec 19 · 11:45 AM</span>
@@ -123,32 +145,32 @@
             </span>
           </a>
           <ul class="event-list">
-            <li><a class="event" href="./assets/flyers/wednesday-prayer-zoom.webp" data-flyer="Wednesday Prayer Meeting">
+            <li><a class="event" href="./assets/flyers/wednesday-prayer-zoom.webp" data-find="Events" data-thumb="./assets/thumbs/wednesday-prayer-zoom.webp" data-keys="online midweek oracion miercoles" data-flyer="Wednesday Prayer Meeting">
               <span class="label tabular">Every Wed</span>
               <span class="event-text"><span class="event-title">Wednesday Prayer Meeting</span><span class="muted tabular">7:30–8:15 PM · Zoom ID: 891&nbsp;4271&nbsp;8899</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
-            <li><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-flyer="Christmas Events Calendar">
+            <li><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-calendar-2026.webp" data-keys="navidad december schedule" data-flyer="Christmas Events Calendar">
               <span class="label tabular">Dec 5–31</span>
               <span class="event-text"><span class="event-title">Christmas Events Calendar</span><span class="muted">Caroling, business meeting, and year-end prayer</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
-            <li><a class="event" href="./assets/flyers/christmas-social-dec-19.webp" data-flyer="Christmas Social Night">
+            <li><a class="event" href="./assets/flyers/christmas-social-dec-19.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-social-dec-19.webp" data-keys="navidad party games" data-flyer="Christmas Social Night">
               <span class="label tabular">Dec 19</span>
               <span class="event-text"><span class="event-title">Christmas Social Night</span><span class="muted tabular">5:00–9:00 PM · Games, pizza, and hot cocoa</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
-            <li><a class="event" href="./assets/flyers/christmas-carol-dec-26.webp" data-flyer="Christmas Carol Service">
+            <li><a class="event" href="./assets/flyers/christmas-carol-dec-26.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-carol-dec-26.webp" data-keys="navidad music singing carols" data-flyer="Christmas Carol Service">
               <span class="label tabular">Dec 26</span>
               <span class="event-text"><span class="event-title">Christmas Carol Service</span><span class="muted tabular">3:00 PM · The Sentinel of Rockland, Montebello</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
-            <li><a class="event" href="./assets/flyers/fasting-prayer-2027.webp" data-flyer="Prayer &amp; Fasting Sabbath">
+            <li><a class="event" href="./assets/flyers/fasting-prayer-2027.webp" data-find="Events" data-thumb="./assets/thumbs/fasting-prayer-2027.webp" data-keys="january enero ayuno oracion new year" data-flyer="Prayer &amp; Fasting Sabbath">
               <span class="label tabular">Jan 2</span>
               <span class="event-text"><span class="event-title">Prayer &amp; Fasting Sabbath</span><span class="muted tabular">11:45 AM · Theme: United in Prayer</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
-            <li><a class="event" href="./assets/flyers/ten-days-of-prayer-2027.webp" data-flyer="Ten Days of Prayer 2027">
+            <li><a class="event" href="./assets/flyers/ten-days-of-prayer-2027.webp" data-find="Events" data-thumb="./assets/thumbs/ten-days-of-prayer-2027.webp" data-keys="january enero oracion diez dias" data-flyer="Ten Days of Prayer 2027">
               <span class="label tabular">Jan 6–16</span>
               <span class="event-text"><span class="event-title">Ten Days of Prayer 2027</span><span class="muted">Theme: All Things New</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -162,17 +184,17 @@
       <div class="wrap">
         <div class="section-head"><h2 id="connect-title">How can we walk with you?</h2></div>
         <ul class="rows">
-          <li>
+          <li id="prayer" data-find="Church" data-icon="heart" data-keys="pray oracion peticion help contact email">
             <h3>Prayer requests</h3>
             <p class="muted">Share a need, healing request, or praise report. Our pastoral team and elders pray over every request by name.</p>
             <button type="button" class="text-link" data-open-prayer>Share a prayer request</button>
           </li>
-          <li id="give">
+          <li id="give" data-find="Church" data-icon="gift" data-keys="donate offering money diezmo ofrenda">
             <h3>Give and tithe online</h3>
             <p class="muted">Your generosity fuels Suffern community transformation, youth programs, and global humanitarian relief through the Adventist Development and Relief Agency (ADRA).</p>
             <a class="text-link" href="https://ramapony.adventistchurch.org/" target="_blank" rel="noopener noreferrer">Donate online <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
           </li>
-          <li id="bible-studies">
+          <li id="bible-studies" data-find="Church" data-icon="book" data-keys="learn scripture estudios biblia">
             <h3>Bible studies</h3>
             <p class="muted">Explore Scripture at your own pace with interactive, Christ-centered study guides prepared by the North American Division.</p>
             <a class="text-link" href="https://apictureofgod.com/en/" target="_blank" rel="noopener noreferrer">Start Bible studies <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
@@ -188,22 +210,22 @@
           <p class="muted">Serving every age and season of life.</p>
         </div>
         <ul class="ministries">
-          <li><h3>Personal Ministry</h3><p class="muted">Outreach and evangelism</p></li>
-          <li><h3>Health Ministry</h3><p class="muted">Whole-person wellness</p></li>
-          <li><h3>Sabbath School</h3><p class="muted">Weekly Bible study</p></li>
-          <li><h3>Music Ministry</h3><p class="muted">Choir and praise teams</p></li>
-          <li><h3>Family Ministry</h3><p class="muted">Marriage and parenting</p></li>
-          <li><h3>Men’s &amp; Women’s</h3><p class="muted">Fellowship and mentoring</p></li>
-          <li><h3>Youth &amp; Pathfinders</h3><p class="muted">Service and leadership</p></li>
-          <li><h3>Adventurers &amp; Kids</h3><p class="muted">Stewardship and kids</p></li>
+          <li id="ministry-personal" data-find="Ministries" data-icon="talk" data-keys="evangelism"><h3>Personal Ministry</h3><p class="muted">Outreach and evangelism</p></li>
+          <li id="ministry-health" data-find="Ministries" data-icon="leaf" data-keys="salud wellness"><h3>Health Ministry</h3><p class="muted">Whole-person wellness</p></li>
+          <li id="ministry-school" data-find="Ministries" data-icon="book" data-keys="escuela sabatica"><h3>Sabbath School</h3><p class="muted">Weekly Bible study</p></li>
+          <li id="ministry-music" data-find="Ministries" data-icon="music" data-keys="choir singing musica coro"><h3>Music Ministry</h3><p class="muted">Choir and praise teams</p></li>
+          <li id="ministry-family" data-find="Ministries" data-icon="home" data-keys="marriage familia"><h3>Family Ministry</h3><p class="muted">Marriage and parenting</p></li>
+          <li id="ministry-adults" data-find="Ministries" data-icon="people" data-keys="hombres mujeres"><h3>Men’s &amp; Women’s</h3><p class="muted">Fellowship and mentoring</p></li>
+          <li id="ministry-youth" data-find="Ministries" data-icon="compass" data-keys="teens jovenes conquistadores"><h3>Youth &amp; Pathfinders</h3><p class="muted">Service and leadership</p></li>
+          <li id="ministry-kids" data-find="Ministries" data-icon="star" data-keys="children ninos aventureros"><h3>Adventurers &amp; Kids</h3><p class="muted">Stewardship and kids</p></li>
         </ul>
       </div>
     </section>
 
-    <section id="about" class="section section-deep about">
+    <section id="about" class="section section-deep about" data-find="Church" data-icon="globe" data-keys="about us story adventist nosotros">
       <div class="wrap">
         <div class="section-head"><h2>More than a building, bigger than our local congregation</h2></div>
-        <p>We are a Spirit-led family promoting hope and wellness through Jesus Christ in Suffern.</p>
+        <p>We are a warm, multicultural, Spirit-led family in Rockland County, promoting hope and wellness through Jesus Christ in Suffern.</p>
         <p>We are part of a 22-million-member global Seventh-day Adventist family, serving across 212 countries for more than 160 years through education, healthcare, and ADRA humanitarian relief.</p>
       </div>
     </section>
@@ -219,6 +241,19 @@
       </div>
     </div>
   </footer>
+
+  <dialog id="search-dialog" aria-label="Search">
+    <form id="search-form" role="search">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-label="Search events, times, and ministries" placeholder="What are you looking for?" autofocus>
+      <button type="button" class="icon-button" data-close aria-label="Close search"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </form>
+    <p id="search-status" class="visually-hidden" role="status"></p>
+    <div class="search-body">
+      <div id="search-results"></div>
+      <div id="search-preview" aria-hidden="true"></div>
+    </div>
+  </dialog>
 
   <dialog id="flyer-dialog" aria-labelledby="flyer-title">
     <div class="dialog-head">

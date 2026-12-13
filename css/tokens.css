@@ -52,14 +52,19 @@
   --letter: 46rem;
   --lede: 34rem;
   --dialog: 36rem;
+  --search: 56rem;
+  --search-height: 36rem;
+  --preview: 20rem;
+  --thumb: 4rem;
   --header: 4.5rem;
   --logo: 3rem;
   --hero: 35rem;
-  --hero-wide: 40rem;
+  --hero-wide: 44rem;
   --date-column: 4.5rem;
   --time-column: 6rem;
   --line-width: 1px;
   --focus-width: 3px;
+  --mark: 2px;
 
   /* Shape, targets, motion */
   --radius: 0.5rem;
