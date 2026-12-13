@@ -1,0 +1,4 @@
+.DS_Store
+.env*
+# Portrait withdrawn from the site; keep it out of the public repository
+assets/pastor-ducheine.png

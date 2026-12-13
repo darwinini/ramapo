@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ramapo Seventh-day Adventist Church — Suffern, NY</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#256898',
+        'light-primary-deep': '#163B59',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#317CB0',
+        'light-primary-soft': '#EDF4F9',
+        'light-secondary': '#9A7430',
+        'light-secondary-container': '#D4B475',
+        'light-on-secondary-container': '#211808',
+        'light-tertiary': '#1F6A62',
+        'light-background': '#FAF9F6',
+        'light-surface': '#FAF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F1EC',
+        'light-surface-container': '#EAE6DE',
+        'light-on-surface': '#151E27',
+        'light-on-surface-variant': '#52606E',
+        'light-outline-variant': '#E3DFD7',
+        'light-inverse-surface': '#102130',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'Georgia', 'serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      boxShadow: {
+        'card': '0 1px 2px rgba(21, 30, 39, 0.04), 0 8px 24px -8px rgba(22, 59, 89, 0.06)',
+        'card-hover': '0 4px 12px rgba(21, 30, 39, 0.06), 0 20px 40px -12px rgba(22, 59, 89, 0.12)',
+        'hero-float': '0 24px 60px -15px rgba(16, 33, 48, 0.16), 0 1px 3px rgba(16, 33, 48, 0.05)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'wght' 300;
+    }
+    [hidden] { display: none !important; }
+
+    /* Nav underline micro-interaction */
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 100%;
+      height: 1.5px;
+      background-color: #256898;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link:hover::after,
+    .nav-link.nav-active::after {
+      transform: scaleX(1);
+    }
+
+    /* Clean natural scrim so sky & emerald forest remain luminous while white typography stays crisp */
+    .hero-scrim {
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(15, 34, 52, 0.48) 0%, rgba(15, 34, 52, 0.16) 72%, rgba(15, 34, 52, 0.24) 100%),
+        linear-gradient(180deg, rgba(15, 34, 52, 0.28) 0%, rgba(15, 34, 52, 0.08) 42%, rgba(15, 34, 52, 0.45) 100%);
+    }
+
+    .hero-text-shadow {
+      text-shadow: 0 2px 24px rgba(10, 24, 38, 0.48);
+    }
+
+    /* Scroll-triggered editorial fade-up reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      * { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-white">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Quiet Architectural Info Strip -->
+    <div class="bg-light-surface-container-low text-light-on-surface-variant border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-6 md:px-10 py-2 flex flex-wrap items-center justify-between gap-3 text-[12px] tracking-wide">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">location_on</span>
+            280 Route 59, Suffern, NY 10901
+          </span>
+          <span class="hidden sm:inline-block h-3 w-px bg-light-outline-variant" aria-hidden="true"></span>
+          <a href="mailto:ramaposdachurch@gmail.com" class="hidden sm:inline-flex items-center gap-1.5 hover:text-light-primary transition-colors">
+            <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">mail</span>
+            ramaposdachurch@gmail.com
+          </a>
+          <span class="hidden md:inline-block h-3 w-px bg-light-outline-variant" aria-hidden="true"></span>
+          <span class="hidden md:inline-flex items-center gap-1.5 tabular-nums">
+            Saturdays at 9:30 AM &amp; 11:45 AM
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-light-primary transition-colors">Facebook</a>
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="hover:text-light-primary transition-colors">Instagram</a>
+          <span class="h-3 w-px bg-light-outline-variant" aria-hidden="true"></span>
+          <button type="button" id="open-prayer-top" class="font-medium text-light-primary hover:text-light-primary-deep transition-colors">
+            Prayer Request
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Sticky Navigation Bar -->
+    <header id="site-header" class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-light-outline-variant/80 transition-shadow duration-300">
+      <div class="max-w-[1200px] mx-auto px-6 md:px-10 h-20 flex items-center justify-between gap-6">
+        <!-- Updated Transparent Cropped Emblem + Editorial Wordmark -->
+        <a href="#top" class="flex items-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm group">
+          <img src="./assets/ramapo-logo.png" alt="Seventh-day Adventist Church emblem" class="w-10 h-10 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105">
+          <div class="flex flex-col">
+            <span class="font-display text-[20px] font-medium text-light-primary-deep leading-none tracking-[0.04em]">RAMAPO</span>
+            <span class="font-label text-[10px] text-light-on-surface-variant uppercase tracking-[0.16em] mt-1 leading-none">Seventh-day Adventist Church</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-8">
+          <a href="#top" class="nav-link nav-active text-[13px] font-medium text-light-primary pb-0.5">Home</a>
+          <a href="#about" class="nav-link text-[13px] font-medium text-light-on-surface-variant hover:text-light-primary transition-colors pb-0.5">About</a>
+          <a href="#pastor" class="nav-link text-[13px] font-medium text-light-on-surface-variant hover:text-light-primary transition-colors pb-0.5">Pastor</a>
+          <a href="#ministries" class="nav-link text-[13px] font-medium text-light-on-surface-variant hover:text-light-primary transition-colors pb-0.5">Ministries</a>
+          <a href="#bible-studies" class="nav-link text-[13px] font-medium text-light-on-surface-variant hover:text-light-primary transition-colors pb-0.5">Bible Studies</a>
+          <a href="#flyers" class="nav-link text-[13px] font-medium text-light-on-surface-variant hover:text-light-primary transition-colors pb-0.5">Events</a>
+          <a href="#donate" class="nav-link text-[13px] font-medium text-light-on-surface-variant hover:text-light-primary transition-colors pb-0.5">Give</a>
+        </nav>
+
+        <!-- Primary CTA + Mobile Toggle -->
+        <div class="flex items-center gap-3">
+          <a href="#schedule" class="hidden sm:inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-white px-5 py-2.5 text-[13px] font-medium tracking-wide hover:bg-light-primary-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span>Plan Your Visit</span>
+          </a>
+
+          <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+            <span class="material-symbols-outlined text-[21px]">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Drawer -->
+      <div id="mobile-menu" hidden class="lg:hidden border-t border-light-outline-variant bg-white px-6 py-4 shadow-lg">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-1">
+          <a href="#top" class="text-[15px] font-medium text-light-primary py-2.5 px-3 rounded-lg bg-light-primary-soft">Home</a>
+          <a href="#about" class="text-[15px] font-medium text-light-on-surface py-2.5 px-3 rounded-lg hover:bg-light-surface-container-low">About Us</a>
+          <a href="#pastor" class="text-[15px] font-medium text-light-on-surface py-2.5 px-3 rounded-lg hover:bg-light-surface-container-low">Meet the Pastor</a>
+          <a href="#ministries" class="text-[15px] font-medium text-light-on-surface py-2.5 px-3 rounded-lg hover:bg-light-surface-container-low">Ministries</a>
+          <a href="#bible-studies" class="text-[15px] font-medium text-light-on-surface py-2.5 px-3 rounded-lg hover:bg-light-surface-container-low">Bible Studies</a>
+          <a href="#flyers" class="text-[15px] font-medium text-light-on-surface py-2.5 px-3 rounded-lg hover:bg-light-surface-container-low">Events &amp; Flyers</a>
+          <button type="button" id="open-prayer-mobile" class="text-left text-[15px] font-medium text-light-primary py-2.5 px-3 rounded-lg hover:bg-light-surface-container-low">
+            Submit Prayer Request
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Full-Width Centered Animated Hero Banner -->
+      <section class="relative bg-light-primary-deep text-white overflow-hidden min-h-[560px] md:min-h-[650px] flex items-center">
+        <!-- Looping lake video; the poster shows until it plays, and stays for reduced motion -->
+        <div class="absolute inset-0 w-full h-full overflow-hidden">
+          <video id="hero-video" class="w-full h-full object-cover object-center" poster="./assets/hero-lake-poster.jpg" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1">
+            <source src="./assets/hero-lake.mp4" type="video/mp4">
+          </video>
+          <div class="hero-scrim absolute inset-0"></div>
+        </div>
+
+        <button type="button" id="hero-video-toggle" aria-label="Play background video" class="absolute z-20 right-4 md:right-10 bottom-16 md:bottom-20 w-11 h-11 rounded-full bg-light-primary-deep/70 text-white flex items-center justify-center hover:bg-light-primary-deep transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+        </button>
+
+        <div class="relative z-10 w-full max-w-[1200px] mx-auto px-6 md:px-10 pt-16 pb-28 md:pt-20 md:pb-32">
+          <div class="max-w-3xl mx-auto flex flex-col items-center text-center gap-6">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-md border border-white/30 px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-white">
+              Suffern, New York · Sabbath Worship
+            </span>
+
+            <h1 class="font-display font-normal text-[36px] leading-[1.14] md:text-[60px] md:leading-[1.08] tracking-[-0.02em] text-white text-balance hero-text-shadow">
+              Growing in Faith, Grounded in Grace, <em class="italic font-normal">Reaching Out in Love.</em>
+            </h1>
+
+            <p class="font-body text-[17px] md:text-[19px] leading-relaxed text-white/95 max-w-xl text-pretty hero-text-shadow">
+              A warm, multicultural Seventh-day Adventist church family in Rockland County. Join us this Saturday for Scripture, worship, and community.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+              <a href="#schedule" class="inline-flex items-center justify-center gap-2 rounded-full bg-white text-light-primary-deep px-7 py-3.5 text-[14px] font-medium shadow-lg hover:bg-light-primary-soft hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <span>Join Us This Sabbath · 9:30 AM</span>
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
+              </a>
+
+              <a href="#pastor" class="inline-flex items-center justify-center gap-2 rounded-full bg-white/15 backdrop-blur-md text-white border border-white/40 px-7 py-3.5 text-[14px] font-medium hover:bg-white/25 hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <span>Read Our Pastor&#39;s Welcome</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architectural Floating Sabbath Schedule Bar -->
+      <section id="schedule" class="scroll-mt-24 relative z-20 max-w-[1140px] mx-auto px-6 md:px-10 -mt-14">
+        <div class="rounded-2xl bg-white border border-light-outline-variant shadow-hero-float px-6 py-6 md:px-9 md:py-7">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-light-outline-variant">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-light-primary">Weekly Worship &amp; Gathering Times</span>
+            <span class="text-[13px] text-light-on-surface-variant">280 Route 59, Suffern, NY 10901</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x divide-light-outline-variant">
+            <div class="lg:pr-6 flex flex-col gap-1">
+              <span class="text-[12px] uppercase tracking-[0.1em] text-light-on-surface-variant">Sabbath School</span>
+              <span class="font-display text-[26px] text-light-on-surface tabular-nums leading-tight">9:30 <span class="text-[15px] font-body text-light-on-surface-variant">AM</span></span>
+              <span class="text-[13px] text-light-on-surface-variant">Bible study for all ages</span>
+            </div>
+
+            <div class="lg:px-6 flex flex-col gap-1">
+              <span class="text-[12px] uppercase tracking-[0.1em] text-light-primary font-medium">Divine Worship</span>
+              <span class="font-display text-[26px] text-light-on-surface tabular-nums leading-tight">11:45 <span class="text-[15px] font-body text-light-on-surface-variant">AM</span></span>
+              <span class="text-[13px] text-light-on-surface-variant">Sanctuary &amp; bilingual praise</span>
+            </div>
+
+            <div class="lg:px-6 flex flex-col gap-1">
+              <span class="text-[12px] uppercase tracking-[0.1em] text-light-on-surface-variant">Adventist Youth</span>
+              <span class="font-display text-[26px] text-light-on-surface tabular-nums leading-tight">4:30 <span class="text-[15px] font-body text-light-on-surface-variant">PM</span></span>
+              <span class="text-[13px] text-light-on-surface-variant">Saturday afternoon fellowship</span>
+            </div>
+
+            <div class="lg:pl-6 flex flex-col gap-1">
+              <span class="text-[12px] uppercase tracking-[0.1em] text-light-on-surface-variant">Wed Prayer (Zoom)</span>
+              <span class="font-display text-[26px] text-light-on-surface tabular-nums leading-tight">7:30 <span class="text-[15px] font-body text-light-on-surface-variant">PM</span></span>
+              <span class="text-[13px] text-light-on-surface-variant">Midweek prayer &amp; reflection</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experience Ramapo (4-Column Editorial Grid) -->
+      <section class="max-w-[1200px] mx-auto px-6 md:px-10 pt-20 pb-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pb-4 border-b border-light-outline-variant">
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-light-secondary">Discover Community</span>
+            <h2 class="font-display font-normal text-[30px] md:text-[38px] leading-tight text-light-on-surface">Experience Ramapo</h2>
+          </div>
+          <a href="#ministries" class="group text-[13px] font-medium text-light-primary inline-flex items-center gap-1.5 hover:text-light-primary-deep transition-colors">
+            <span>Explore All Ministries</span>
+            <span class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <a href="#about" class="reveal group h-full rounded-xl bg-white border border-light-outline-variant shadow-card hover:shadow-card-hover hover:-translate-y-1 overflow-hidden flex flex-col transition-all duration-300">
+            <div class="relative h-48 overflow-hidden bg-light-surface-container">
+              <img src="./assets/card-who-we-are.jpg" alt="Ramapo church family greeting outside" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-display text-[20px] text-light-on-surface group-hover:text-light-primary transition-colors">Who We Are</h3>
+                <p class="text-[14px] leading-relaxed text-light-on-surface-variant">Join our warm Suffern church family</p>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[12px] font-medium tracking-wide text-light-primary">
+                <span>Our story</span>
+                <span class="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+          </a>
+
+          <a href="#ministries" class="reveal group h-full rounded-xl bg-white border border-light-outline-variant shadow-card hover:shadow-card-hover hover:-translate-y-1 overflow-hidden flex flex-col transition-all duration-300">
+            <div class="relative h-48 overflow-hidden bg-light-surface-container">
+              <img src="./assets/card-youth.jpg" alt="Pathfinders and youth serving together" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-display text-[20px] text-light-on-surface group-hover:text-light-primary transition-colors">Children &amp; Youth</h3>
+                <p class="text-[14px] leading-relaxed text-light-on-surface-variant">Pathfinders, Adventurers &amp; youth</p>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[12px] font-medium tracking-wide text-light-primary">
+                <span>Explore programs</span>
+                <span class="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+          </a>
+
+          <a href="#ministries" class="reveal group h-full rounded-xl bg-white border border-light-outline-variant shadow-card hover:shadow-card-hover hover:-translate-y-1 overflow-hidden flex flex-col transition-all duration-300">
+            <div class="relative h-48 overflow-hidden bg-light-surface-container">
+              <img src="./assets/card-health.jpg" alt="Whole-person health and community workshop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-display text-[20px] text-light-on-surface group-hover:text-light-primary transition-colors">Health &amp; Outreach</h3>
+                <p class="text-[14px] leading-relaxed text-light-on-surface-variant">Whole-person wellness &amp; care</p>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[12px] font-medium tracking-wide text-light-primary">
+                <span>See outreach</span>
+                <span class="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+          </a>
+
+          <a href="#schedule" class="reveal group h-full rounded-xl bg-white border border-light-outline-variant shadow-card hover:shadow-card-hover hover:-translate-y-1 overflow-hidden flex flex-col transition-all duration-300">
+            <div class="relative h-48 overflow-hidden bg-light-surface-container">
+              <img src="./assets/card-sabbath-bible.jpg" alt="Open Bible on a wooden table in window light" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-display text-[20px] text-light-on-surface group-hover:text-light-primary transition-colors">Sabbath Worship</h3>
+                <p class="text-[14px] leading-relaxed text-light-on-surface-variant">Bible study &amp; bilingual praise</p>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[12px] font-medium tracking-wide text-light-primary">
+                <span>See worship times</span>
+                <span class="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Pastor's Welcome: a written letter, deliberately without a portrait -->
+      <section id="pastor" class="scroll-mt-20 bg-light-surface-container-low py-20 md:py-28 border-y border-light-outline-variant">
+        <div class="max-w-[1200px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          <div class="lg:col-span-4 flex flex-col gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-light-primary">From Our Pastor</span>
+            <h2 class="font-display font-normal text-[30px] md:text-[38px] leading-tight text-light-on-surface text-balance">Welcome to Our Church Family</h2>
+          </div>
+
+          <figure class="lg:col-span-8 flex flex-col gap-10">
+            <blockquote class="font-display text-[24px] md:text-[34px] leading-[1.4] text-light-primary-deep text-pretty">
+              “Whether you are exploring faith for the first time or have been walking with Jesus for years, we invite you to join us in growing together. More than just a church, we strive to be a family where you are seen, valued, and loved.”
+            </blockquote>
+            <figcaption class="pt-6 border-t border-light-outline-variant flex flex-col gap-1">
+              <span class="text-[17px] font-medium text-light-on-surface">Pastor Michel-Ange Ducheine, MDiv</span>
+              <span class="text-[14px] leading-relaxed text-light-on-surface-variant">Doctor of Theology Candidate · Biblical Scholar &amp; 3ABN Speaker · Greater New York Conference</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Announcements & Event Flyers Showcase -->
+      <section id="flyers" class="max-w-[1200px] mx-auto px-6 md:px-10 py-20 md:py-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="flex flex-col gap-1.5 max-w-xl">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-light-secondary">Announcements &amp; Calendar</span>
+            <h2 class="font-display font-normal text-[30px] md:text-[38px] leading-tight text-light-on-surface">Upcoming Events &amp; Flyers</h2>
+          </div>
+
+          <!-- Minimal Filter Tabs -->
+          <div role="tablist" aria-label="Filter church flyers" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+            <button type="button" role="tab" aria-selected="true" data-flyer-filter="all" class="flyer-tab rounded-full bg-light-primary text-white px-4 py-1.5 text-[13px] font-medium transition-all">All</button>
+            <button type="button" role="tab" aria-selected="false" data-flyer-filter="worship" class="flyer-tab rounded-full bg-transparent text-light-on-surface-variant hover:text-light-primary px-4 py-1.5 text-[13px] font-medium transition-all">Worship &amp; Prayer</button>
+            <button type="button" role="tab" aria-selected="false" data-flyer-filter="christmas" class="flyer-tab rounded-full bg-transparent text-light-on-surface-variant hover:text-light-primary px-4 py-1.5 text-[13px] font-medium transition-all">Christmas</button>
+            <button type="button" role="tab" aria-selected="false" data-flyer-filter="ministry" class="flyer-tab rounded-full bg-transparent text-light-on-surface-variant hover:text-light-primary px-4 py-1.5 text-[13px] font-medium transition-all">Ministries</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: Featured Men's Ministry Sabbath Flyer (Visible at First Glance) -->
+          <article class="reveal lg:col-span-5 rounded-2xl bg-white border border-light-outline-variant shadow-card overflow-hidden flex flex-col">
+            <div class="relative bg-light-surface-container-low p-4 border-b border-light-outline-variant">
+              <button type="button" data-flyer-src="./assets/flyers/mens-ministry-dec-19.png" data-flyer-title="Men&#39;s Ministry Sabbath — The Unconditional Love of the Creator" class="open-flyer-btn group block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-xl overflow-hidden" aria-label="Enlarge Men's Ministry Sabbath flyer">
+                <img src="./assets/flyers/mens-ministry-dec-19.png" alt="Men's Ministry Sabbath flyer: The Unconditional Love of the Creator, Saturday Dec 19 at 11:45 AM" class="w-full h-auto max-h-[540px] object-contain mx-auto rounded-lg shadow-sm transition-transform duration-500 group-hover:scale-[1.02]">
+              </button>
+              <span class="pointer-events-none absolute top-6 left-6 inline-flex items-center rounded-full bg-white/95 backdrop-blur-sm text-light-primary-deep border border-light-outline-variant px-3.5 py-1 text-[12px] font-medium shadow-sm">
+                Men&#39;s Ministry Sabbath · Dec 19
+              </span>
+            </div>
+            <div class="p-6 flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-light-secondary tabular-nums">11:45 AM · Men of All Ages Welcome</span>
+                <h3 class="font-display text-[24px] leading-snug text-light-on-surface">The Unconditional Love of the Creator</h3>
+                <p class="text-[14px] leading-relaxed text-light-on-surface-variant text-pretty">
+                  A gathering of men, a purpose for life (Jeremiah 31:3). Join us Saturday, Dec 19 at 280 Route 59, Suffern.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" data-flyer-src="./assets/flyers/mens-ministry-dec-19.png" data-flyer-title="Men&#39;s Ministry Sabbath — The Unconditional Love of the Creator" class="open-flyer-btn inline-flex items-center gap-1.5 rounded-full bg-light-primary text-white px-5 py-2.5 text-[13px] font-medium hover:bg-light-primary-container transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">zoom_in</span>
+                  <span>View Full Flyer</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right: Clean Editorial Event List -->
+          <div class="reveal lg:col-span-7 rounded-2xl bg-white border border-light-outline-variant shadow-card divide-y divide-light-outline-variant overflow-hidden">
+            <div data-flyer-cat="worship" class="flyer-card p-5 md:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-light-surface/70 transition-colors">
+              <div class="flex items-start sm:items-center gap-5">
+                <div class="w-12 text-center shrink-0">
+                  <span class="block text-[11px] uppercase tracking-wider text-light-on-surface-variant">Dec</span>
+                  <span class="font-display text-[22px] text-light-primary-deep tabular-nums leading-none">12</span>
+                </div>
+                <div class="h-8 w-px bg-light-outline-variant hidden sm:block" aria-hidden="true"></div>
+                <div class="flex flex-col gap-0.5">
+                  <h3 class="text-[16px] font-medium text-light-on-surface">A Light for All Seasons</h3>
+                  <p class="text-[14px] text-light-on-surface-variant tabular-nums">11:45 AM · Divine Worship with Pastor Ducheine</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
+                <button type="button" data-flyer-src="./assets/flyers/sabbath-en-12-12-26.webp" data-flyer-title="Sabbath Worship — A Light for All Seasons" class="open-flyer-btn inline-flex items-center rounded-full border border-light-outline-variant px-3.5 py-1.5 text-[13px] font-medium text-light-primary hover:bg-light-primary-soft transition-colors">
+                  English
+                </button>
+                <button type="button" data-flyer-src="./assets/flyers/sabbath-es-12-12-26.webp" data-flyer-title="Servicio de Adoración — Una Luz para Todos los Tiempos" class="open-flyer-btn inline-flex items-center rounded-full border border-light-outline-variant px-3.5 py-1.5 text-[13px] font-medium text-light-primary hover:bg-light-primary-soft transition-colors">
+                  Español
+                </button>
+              </div>
+            </div>
+
+            <div data-flyer-cat="christmas" class="flyer-card p-5 md:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-light-surface/70 transition-colors">
+              <div class="flex items-start sm:items-center gap-5">
+                <div class="w-12 text-center shrink-0">
+                  <span class="block text-[11px] uppercase tracking-wider text-light-secondary">Dec</span>
+                  <span class="font-display text-[22px] text-light-primary-deep tabular-nums leading-none">19</span>
+                </div>
+                <div class="h-8 w-px bg-light-outline-variant hidden sm:block" aria-hidden="true"></div>
+                <div class="flex flex-col gap-0.5">
+                  <h3 class="text-[16px] font-medium text-light-on-surface">Christmas Social Night</h3>
+                  <p class="text-[14px] text-light-on-surface-variant tabular-nums">5:00–9:00 PM · Games, Pizza &amp; Hot Cocoa · Suffern</p>
+                </div>
+              </div>
+              <button type="button" data-flyer-src="./assets/flyers/christmas-social-dec-19.png" data-flyer-title="Ramapo SDA Christmas Social" class="open-flyer-btn self-start sm:self-center inline-flex items-center rounded-full border border-light-outline-variant px-4 py-1.5 text-[13px] font-medium text-light-primary hover:bg-light-primary-soft transition-colors shrink-0">
+                View Flyer
+              </button>
+            </div>
+
+            <div data-flyer-cat="christmas" class="flyer-card p-5 md:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-light-surface/70 transition-colors">
+              <div class="flex items-start sm:items-center gap-5">
+                <div class="w-12 text-center shrink-0">
+                  <span class="block text-[11px] uppercase tracking-wider text-light-secondary">Dec</span>
+                  <span class="font-display text-[22px] text-light-primary-deep tabular-nums leading-none">26</span>
+                </div>
+                <div class="h-8 w-px bg-light-outline-variant hidden sm:block" aria-hidden="true"></div>
+                <div class="flex flex-col gap-0.5">
+                  <h3 class="text-[16px] font-medium text-light-on-surface">Christmas Carol Service</h3>
+                  <p class="text-[14px] text-light-on-surface-variant tabular-nums">3:00 PM · The Sentinel of Rockland, Montebello</p>
+                </div>
+              </div>
+              <button type="button" data-flyer-src="./assets/flyers/christmas-carol-dec-26.png" data-flyer-title="Christmas Carol Service at The Sentinel of Rockland" class="open-flyer-btn self-start sm:self-center inline-flex items-center rounded-full border border-light-outline-variant px-4 py-1.5 text-[13px] font-medium text-light-primary hover:bg-light-primary-soft transition-colors shrink-0">
+                View Flyer
+              </button>
+            </div>
+
+            <div data-flyer-cat="christmas" class="flyer-card p-5 md:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-light-surface/70 transition-colors">
+              <div class="flex items-start sm:items-center gap-5">
+                <div class="w-12 text-center shrink-0">
+                  <span class="block text-[11px] uppercase tracking-wider text-light-on-surface-variant">Dec</span>
+                  <span class="font-display text-[19px] text-light-primary-deep tabular-nums leading-none">5–31</span>
+                </div>
+                <div class="h-8 w-px bg-light-outline-variant hidden sm:block" aria-hidden="true"></div>
+                <div class="flex flex-col gap-0.5">
+                  <h3 class="text-[16px] font-medium text-light-on-surface">Christmas Events Calendar</h3>
+                  <p class="text-[14px] text-light-on-surface-variant">RAC Series, Caroling, Business Meeting &amp; Year-End Prayer</p>
+                </div>
+              </div>
+              <button type="button" data-flyer-src="./assets/flyers/christmas-events-calendar.webp" data-flyer-title="Ramapo SDA Christmas Upcoming Events" class="open-flyer-btn self-start sm:self-center inline-flex items-center rounded-full border border-light-outline-variant px-4 py-1.5 text-[13px] font-medium text-light-primary hover:bg-light-primary-soft transition-colors shrink-0">
+                View Flyer
+              </button>
+            </div>
+
+            <div data-flyer-cat="worship" class="flyer-card p-5 md:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-light-surface/70 transition-colors">
+              <div class="flex items-start sm:items-center gap-5">
+                <div class="w-12 text-center shrink-0">
+                  <span class="block text-[11px] uppercase tracking-wider text-light-tertiary">Wed</span>
+                  <span class="font-display text-[20px] text-light-primary-deep tabular-nums leading-none">7:30</span>
+                </div>
+                <div class="h-8 w-px bg-light-outline-variant hidden sm:block" aria-hidden="true"></div>
+                <div class="flex flex-col gap-0.5">
+                  <h3 class="text-[16px] font-medium text-light-on-surface">Wednesday Prayer Meeting</h3>
+                  <p class="text-[14px] text-light-on-surface-variant tabular-nums">7:30–8:15 PM · Zoom ID: 891 4271 8899</p>
+                </div>
+              </div>
+              <button type="button" data-flyer-src="./assets/flyers/wednesday-prayer-zoom.png" data-flyer-title="Wednesday Prayer Meeting on Zoom" class="open-flyer-btn self-start sm:self-center inline-flex items-center rounded-full border border-light-outline-variant px-4 py-1.5 text-[13px] font-medium text-light-primary hover:bg-light-primary-soft transition-colors shrink-0">
+                View Flyer
+              </button>
+            </div>
+
+            <div data-flyer-cat="worship" class="flyer-card p-5 md:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-light-surface/70 transition-colors">
+              <div class="flex items-start sm:items-center gap-5">
+                <div class="w-12 text-center shrink-0">
+                  <span class="block text-[11px] uppercase tracking-wider text-light-on-surface-variant">Jan</span>
+                  <span class="font-display text-[22px] text-light-primary-deep tabular-nums leading-none">02</span>
+                </div>
+                <div class="h-8 w-px bg-light-outline-variant hidden sm:block" aria-hidden="true"></div>
+                <div class="flex flex-col gap-0.5">
+                  <h3 class="text-[16px] font-medium text-light-on-surface">Prayer &amp; Fasting Sabbath</h3>
+                  <p class="text-[14px] text-light-on-surface-variant tabular-nums">11:45 AM · Theme: United in Prayer</p>
+                </div>
+              </div>
+              <button type="button" data-flyer-src="./assets/flyers/fasting-prayer-2027.png" data-flyer-title="2027 Prayer &amp; Fasting — United in Prayer" class="open-flyer-btn self-start sm:self-center inline-flex items-center rounded-full border border-light-outline-variant px-4 py-1.5 text-[13px] font-medium text-light-primary hover:bg-light-primary-soft transition-colors shrink-0">
+                View Flyer
+              </button>
+            </div>
+
+            <div data-flyer-cat="worship" class="flyer-card p-5 md:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-light-surface/70 transition-colors">
+              <div class="flex items-start sm:items-center gap-5">
+                <div class="w-12 text-center shrink-0">
+                  <span class="block text-[11px] uppercase tracking-wider text-light-on-surface-variant">Jan</span>
+                  <span class="font-display text-[19px] text-light-primary-deep tabular-nums leading-none">6–16</span>
+                </div>
+                <div class="h-8 w-px bg-light-outline-variant hidden sm:block" aria-hidden="true"></div>
+                <div class="flex flex-col gap-0.5">
+                  <h3 class="text-[16px] font-medium text-light-on-surface">Ten Days of Prayer 2027</h3>
+                  <p class="text-[14px] text-light-on-surface-variant">Daily readings &amp; prayer focus guide (PDF)</p>
+                </div>
+              </div>
+              <a href="./assets/flyers/ten-days-of-prayer-2027.pdf" target="_blank" rel="noopener noreferrer" class="self-start sm:self-center inline-flex items-center gap-1.5 rounded-full border border-light-outline-variant px-4 py-1.5 text-[13px] font-medium text-light-primary hover:bg-light-primary-soft transition-colors shrink-0">
+                <span>View PDF</span>
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Three Core Pathways: Prayer, Donate, Bible Studies -->
+      <section id="bible-studies" class="bg-light-surface-container-low py-20 md:py-24 border-y border-light-outline-variant">
+        <div class="max-w-[1200px] mx-auto px-6 md:px-10">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="flex flex-col gap-1.5 max-w-xl">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-light-secondary">Connect &amp; Grow</span>
+              <h2 class="font-display font-normal text-[30px] md:text-[38px] leading-tight text-light-on-surface">How Can We Walk With You?</h2>
+            </div>
+            <p class="text-[16px] leading-relaxed text-light-on-surface-variant max-w-md text-pretty">
+              Reach out for prayer, support our Suffern and global mission, or begin a personal journey through Scripture.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <article class="h-full rounded-2xl bg-white border border-light-outline-variant shadow-card hover:shadow-card-hover p-8 flex flex-col justify-between gap-8 transition-all duration-300">
+              <div class="flex flex-col gap-4">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.15em] text-light-primary">01 · Pastoral &amp; Elder Care</span>
+                <h3 class="font-display text-[24px] text-light-on-surface">Prayer Requests</h3>
+                <p class="text-[15px] leading-relaxed text-light-on-surface-variant text-pretty">
+                  Share a need, healing request, or praise report. Our pastoral team and elders pray over every request by name.
+                </p>
+              </div>
+              <footer>
+                <button type="button" id="open-prayer-card" class="inline-flex items-center gap-2 rounded-full bg-light-primary text-white px-6 py-2.5 text-[13px] font-medium hover:bg-light-primary-container transition-colors">
+                  <span>Submit Prayer Request</span>
+                </button>
+              </footer>
+            </article>
+
+            <article id="donate" class="h-full rounded-2xl bg-white border border-light-outline-variant shadow-card hover:shadow-card-hover p-8 flex flex-col justify-between gap-8 transition-all duration-300">
+              <div class="flex flex-col gap-4">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.15em] text-light-secondary">02 · Stewardship &amp; Outreach</span>
+                <h3 class="font-display text-[24px] text-light-on-surface">Give &amp; Tithe Online</h3>
+                <p class="text-[15px] leading-relaxed text-light-on-surface-variant text-pretty">
+                  Your generosity fuels Suffern community transformation, youth programs, and global humanitarian relief through ADRA.
+                </p>
+              </div>
+              <footer>
+                <a href="https://ramapony.adventistchurch.org/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-light-outline-variant text-light-primary px-6 py-2.5 text-[13px] font-medium hover:bg-light-primary-soft transition-colors">
+                  <span>Donate Online</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+
+            <article class="h-full rounded-2xl bg-white border border-light-outline-variant shadow-card hover:shadow-card-hover p-8 flex flex-col justify-between gap-8 transition-all duration-300">
+              <div class="flex flex-col gap-4">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.15em] text-light-tertiary">03 · NAD Resource</span>
+                <h3 class="font-display text-[24px] text-light-on-surface">Bible Studies</h3>
+                <p class="text-[15px] leading-relaxed text-light-on-surface-variant text-pretty">
+                  Explore Scripture at your own pace with interactive, Christ-centered study guides prepared by the North American Division.
+                </p>
+              </div>
+              <footer>
+                <a href="https://apictureofgod.com/en/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-light-outline-variant text-light-primary px-6 py-2.5 text-[13px] font-medium hover:bg-light-primary-soft transition-colors">
+                  <span>Start Bible Studies</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ministries Directory -->
+      <section id="ministries" class="max-w-[1200px] mx-auto px-6 md:px-10 py-20 md:py-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div class="flex flex-col gap-1.5 max-w-xl">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-light-secondary">Serve &amp; Belong</span>
+            <h2 class="font-display font-normal text-[30px] md:text-[38px] leading-tight text-light-on-surface">Church Ministries</h2>
+          </div>
+          <p class="text-[16px] leading-relaxed text-light-on-surface-variant max-w-md text-pretty">
+            Twelve active ministries serving every age and season of life—from Adventurers and Youth to Health and Stewardship.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-light-outline-variant rounded-xl overflow-hidden bg-white">
+          <a href="#ministries" class="group p-6 border-r border-b border-light-outline-variant hover:bg-light-primary-soft/50 transition-colors flex flex-col gap-2">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">diversity_3</span>
+            <span class="text-[16px] font-medium text-light-on-surface group-hover:text-light-primary transition-colors">Personal Ministry</span>
+            <span class="text-[13px] text-light-on-surface-variant">Outreach &amp; evangelism</span>
+          </a>
+
+          <a href="#ministries" class="group p-6 border-r border-b border-light-outline-variant hover:bg-light-primary-soft/50 transition-colors flex flex-col gap-2">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">spa</span>
+            <span class="text-[16px] font-medium text-light-on-surface group-hover:text-light-primary transition-colors">Health Ministry</span>
+            <span class="text-[13px] text-light-on-surface-variant">Whole-person wellness</span>
+          </a>
+
+          <a href="#ministries" class="group p-6 border-r border-b border-light-outline-variant hover:bg-light-primary-soft/50 transition-colors flex flex-col gap-2">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">auto_stories</span>
+            <span class="text-[16px] font-medium text-light-on-surface group-hover:text-light-primary transition-colors">Sabbath School</span>
+            <span class="text-[13px] text-light-on-surface-variant">Saturdays at 9:30 AM</span>
+          </a>
+
+          <a href="#ministries" class="group p-6 border-r border-b border-light-outline-variant hover:bg-light-primary-soft/50 transition-colors flex flex-col gap-2">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">music_note</span>
+            <span class="text-[16px] font-medium text-light-on-surface group-hover:text-light-primary transition-colors">Music Ministry</span>
+            <span class="text-[13px] text-light-on-surface-variant">Choir &amp; praise teams</span>
+          </a>
+
+          <a href="#ministries" class="group p-6 border-r border-b border-light-outline-variant hover:bg-light-primary-soft/50 transition-colors flex flex-col gap-2">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">family_restroom</span>
+            <span class="text-[16px] font-medium text-light-on-surface group-hover:text-light-primary transition-colors">Family Ministry</span>
+            <span class="text-[13px] text-light-on-surface-variant">Marriage &amp; parenting</span>
+          </a>
+
+          <a href="#ministries" class="group p-6 border-r border-b border-light-outline-variant hover:bg-light-primary-soft/50 transition-colors flex flex-col gap-2">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">groups</span>
+            <span class="text-[16px] font-medium text-light-on-surface group-hover:text-light-primary transition-colors">Men&#39;s &amp; Women&#39;s</span>
+            <span class="text-[13px] text-light-on-surface-variant">Fellowship &amp; mentoring</span>
+          </a>
+
+          <a href="#ministries" class="group p-6 border-r border-b border-light-outline-variant hover:bg-light-primary-soft/50 transition-colors flex flex-col gap-2">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">hiking</span>
+            <span class="text-[16px] font-medium text-light-on-surface group-hover:text-light-primary transition-colors">Youth &amp; Pathfinders</span>
+            <span class="text-[13px] text-light-on-surface-variant">Service &amp; leadership</span>
+          </a>
+
+          <a href="#ministries" class="group p-6 border-r border-b border-light-outline-variant hover:bg-light-primary-soft/50 transition-colors flex flex-col gap-2">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">child_care</span>
+            <span class="text-[16px] font-medium text-light-on-surface group-hover:text-light-primary transition-colors">Adventurers &amp; Kids</span>
+            <span class="text-[13px] text-light-on-surface-variant">Stewardship &amp; kids</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- About Us & Global Family Vision -->
+      <section id="about" class="bg-gradient-to-br from-[#1B4F78] via-[#256898] to-[#2F79AD] text-white py-20 md:py-24">
+        <div class="max-w-[1200px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6CCA0]">Our Story &amp; Vision</span>
+            <h2 class="font-display font-normal text-[30px] md:text-[38px] leading-tight text-white text-balance">More Than a Building, Bigger Than Our Local Congregation</h2>
+            <p class="text-[17px] leading-relaxed text-white/90 max-w-prose text-pretty">
+              We are a Spirit-led family promoting hope and wellness through Jesus Christ in Suffern—part of a 22-million-member global Seventh-day Adventist family serving across 212 countries through education, healthcare, and ADRA humanitarian relief.
+            </p>
+          </div>
+          <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-6 flex flex-col gap-2">
+              <span class="font-display text-[38px] md:text-[44px] leading-none text-[#EBD4A7] tabular-nums">22M+</span>
+              <span class="text-[13px] leading-snug text-white/90">Global church family across 212 countries</span>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-6 flex flex-col gap-2">
+              <span class="font-display text-[38px] md:text-[44px] leading-none text-[#EBD4A7] tabular-nums">160+</span>
+              <span class="text-[13px] leading-snug text-white/90">Years of compassion, schools &amp; hospitals</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant py-14">
+      <div class="max-w-[1200px] mx-auto px-6 md:px-10 grid grid-cols-1 md:grid-cols-12 gap-10">
+        <div class="md:col-span-5 flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <img src="./assets/ramapo-logo.png" alt="Seventh-day Adventist Church emblem" class="w-9 h-9 object-contain shrink-0">
+            <span class="font-display text-[19px] text-light-primary-deep">Ramapo Seventh-day Adventist Church</span>
+          </div>
+          <p class="text-[14px] leading-relaxed text-light-on-surface-variant max-w-sm text-pretty">
+            280 Route 59, Suffern, NY 10901 · Greater New York Conference. Join us every Saturday at 9:30 AM and 11:45 AM.
+          </p>
+          <a href="mailto:ramaposdachurch@gmail.com" class="inline-flex items-center gap-1.5 text-[14px] font-medium text-light-primary hover:underline pt-1">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">mail</span>
+            <span>ramaposdachurch@gmail.com</span>
+          </a>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-2.5">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-light-on-surface-variant">Explore</span>
+          <a href="#about" class="text-[14px] text-light-on-surface hover:text-light-primary transition-colors">About Us &amp; Vision</a>
+          <a href="#pastor" class="text-[14px] text-light-on-surface hover:text-light-primary transition-colors">Meet the Pastor</a>
+          <a href="#ministries" class="text-[14px] text-light-on-surface hover:text-light-primary transition-colors">Ministries</a>
+          <a href="https://apictureofgod.com/en/" target="_blank" rel="noopener noreferrer" class="text-[14px] text-light-on-surface hover:text-light-primary transition-colors">Bible Studies</a>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-3">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-light-on-surface-variant">Connect With Us</span>
+          <div class="flex items-center gap-2.5 pt-1">
+            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-white border border-light-outline-variant px-4 py-2 text-[13px] font-medium text-light-on-surface hover:bg-light-primary-soft hover:text-light-primary transition-colors">
+              Facebook
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-white border border-light-outline-variant px-4 py-2 text-[13px] font-medium text-light-on-surface hover:bg-light-primary-soft hover:text-light-primary transition-colors">
+              Instagram
+            </a>
+          </div>
+          <span class="text-[12px] text-light-on-surface-variant pt-2">ramaposdany.org · Greater New York Conference</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Prayer Request Modal -->
+    <div id="prayer-modal" hidden class="fixed inset-0 z-50 bg-[#102130]/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="prayer-modal-title">
+      <div class="w-full max-w-lg rounded-2xl bg-white p-7 shadow-2xl border border-light-outline-variant flex flex-col gap-5">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 id="prayer-modal-title" class="font-display text-[24px] text-light-on-surface">Submit a Prayer Request</h2>
+            <p class="text-[14px] text-light-on-surface-variant">Prototype preview: this form does not send yet. To reach us now, email <a href="mailto:ramaposdachurch@gmail.com" class="text-light-primary underline">ramaposdachurch@gmail.com</a>.</p>
+          </div>
+          <button type="button" id="close-prayer-modal" aria-label="Close prayer request dialog" class="w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center hover:bg-light-surface-container transition-colors">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <form id="prayer-form" class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="prayer-name" class="text-[13px] font-medium text-light-on-surface">Your Name (optional)</label>
+            <input id="prayer-name" type="text" placeholder="First &amp; last name" class="rounded-lg border border-light-outline-variant bg-light-surface px-4 py-2.5 text-[15px] text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="prayer-text" class="text-[13px] font-medium text-light-on-surface">How can we pray for you?</label>
+            <textarea id="prayer-text" rows="4" required placeholder="Share your prayer request or praise report..." class="rounded-lg border border-light-outline-variant bg-light-surface px-4 py-2.5 text-[15px] text-light-on-surface focus:border-light-primary focus:ring-light-primary"></textarea>
+          </div>
+          <button type="submit" class="inline-flex items-center justify-center rounded-full bg-light-primary text-white px-6 py-3 text-[14px] font-medium hover:bg-light-primary-container transition-colors">
+            Send Prayer Request
+          </button>
+        </form>
+
+        <div id="prayer-confirmation" hidden class="rounded-xl bg-[#EAF4F2] border border-light-tertiary/25 p-4 flex items-center gap-3 text-light-tertiary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+          <span class="text-[15px]">This is a prototype, so your request was not sent. Please email ramaposdachurch@gmail.com.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flyer Lightbox Modal -->
+    <div id="flyer-modal" hidden class="fixed inset-0 z-50 bg-[#102130]/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="flyer-modal-title">
+      <div class="w-full max-w-xl rounded-2xl bg-white overflow-hidden shadow-2xl flex flex-col">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-light-outline-variant">
+          <h2 id="flyer-modal-title" class="text-[16px] font-medium text-light-on-surface">Event Flyer</h2>
+          <button type="button" id="close-flyer-modal" aria-label="Close flyer preview" class="w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center hover:bg-light-surface-container transition-colors">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+        <div class="p-5 bg-light-surface-container-low flex items-center justify-center min-h-[240px]">
+          <img id="flyer-modal-img" src="" alt="Event flyer preview" class="max-h-[75vh] w-auto rounded-lg object-contain">
+          <div id="flyer-modal-fallback" hidden class="text-center py-8 px-6 flex flex-col items-center gap-2 max-w-sm">
+            <span class="material-symbols-outlined text-[40px] text-light-primary" aria-hidden="true">event_note</span>
+            <p id="flyer-fallback-title" class="text-[16px] font-medium text-light-on-surface">Event Flyer Preview</p>
+            <p class="text-[14px] text-light-on-surface-variant">Flyer asset (<code id="flyer-fallback-path" class="text-xs bg-white px-1.5 py-0.5 rounded border border-light-outline-variant"></code>) is not bundled in this local prototype folder.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      // Hero video: plays silently on a loop unless the visitor prefers reduced motion
+      const heroVideo = document.getElementById('hero-video');
+      const heroToggle = document.getElementById('hero-video-toggle');
+      if (heroVideo && heroToggle) {
+        const heroIcon = heroToggle.querySelector('span');
+        const syncHero = function () {
+          heroIcon.textContent = heroVideo.paused ? 'play_arrow' : 'pause';
+          heroToggle.setAttribute('aria-label', (heroVideo.paused ? 'Play' : 'Pause') + ' background video');
+        };
+        const playHero = function () { heroVideo.play().catch(syncHero); };
+        heroVideo.addEventListener('play', syncHero);
+        heroVideo.addEventListener('pause', syncHero);
+        heroToggle.addEventListener('click', function () {
+          if (heroVideo.paused) playHero(); else heroVideo.pause();
+        });
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) playHero();
+      }
+
+      // Editorial scroll reveal animation
+      const revealEls = Array.from(document.querySelectorAll('.reveal'));
+      if ('IntersectionObserver' in window && revealEls.length) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry, idx) => {
+            if (entry.isIntersecting) {
+              setTimeout(() => entry.target.classList.add('is-visible'), idx * 45);
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(el => io.observe(el));
+      } else {
+        revealEls.forEach(el => el.classList.add('is-visible'));
+      }
+
+      // Sticky header shadow on scroll
+      const siteHeader = document.getElementById('site-header');
+      if (siteHeader) {
+        window.addEventListener('scroll', function () {
+          siteHeader.classList.toggle('shadow-md', window.scrollY > 12);
+        }, { passive: true });
+      }
+
+      // Mobile Navigation Toggle
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          const isHidden = mobileMenu.hasAttribute('hidden');
+          if (isHidden) {
+            mobileMenu.removeAttribute('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            mobileMenu.setAttribute('hidden', '');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+        mobileMenu.querySelectorAll('a, button').forEach(item => {
+          item.addEventListener('click', () => {
+            mobileMenu.setAttribute('hidden', '');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // Flyer Category Filtering
+      const tabs = Array.from(document.querySelectorAll('.flyer-tab'));
+      const cards = Array.from(document.querySelectorAll('.flyer-card'));
+      tabs.forEach(tab => {
+        tab.addEventListener('click', function () {
+          const filter = tab.getAttribute('data-flyer-filter');
+          tabs.forEach(t => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('bg-light-primary', active);
+            t.classList.toggle('text-white', active);
+            t.classList.toggle('bg-transparent', !active);
+            t.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          cards.forEach(card => {
+            const cat = card.getAttribute('data-flyer-cat');
+            if (filter === 'all' || cat === filter) {
+              card.removeAttribute('hidden');
+            } else {
+              card.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      // Flyer Lightbox Modal
+      const flyerModal = document.getElementById('flyer-modal');
+      const flyerImg = document.getElementById('flyer-modal-img');
+      const flyerTitle = document.getElementById('flyer-modal-title');
+      const flyerFallback = document.getElementById('flyer-modal-fallback');
+      const flyerFallbackTitle = document.getElementById('flyer-fallback-title');
+      const flyerFallbackPath = document.getElementById('flyer-fallback-path');
+      const closeFlyerBtn = document.getElementById('close-flyer-modal');
+
+      if (flyerImg) {
+        flyerImg.addEventListener('error', function () {
+          if (!flyerImg.getAttribute('src')) return;
+          flyerImg.setAttribute('hidden', '');
+          if (flyerFallback) flyerFallback.removeAttribute('hidden');
+        });
+      }
+
+      document.querySelectorAll('.open-flyer-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          if (!flyerModal || !flyerImg) return;
+          const src = btn.getAttribute('data-flyer-src') || '';
+          const title = btn.getAttribute('data-flyer-title') || 'Event Flyer';
+          if (flyerFallback) flyerFallback.setAttribute('hidden', '');
+          flyerImg.removeAttribute('hidden');
+          flyerImg.src = src;
+          if (flyerTitle) flyerTitle.textContent = title;
+          if (flyerFallbackTitle) flyerFallbackTitle.textContent = title;
+          if (flyerFallbackPath) flyerFallbackPath.textContent = src;
+          flyerModal.removeAttribute('hidden');
+        });
+      });
+
+      function closeFlyer() {
+        if (flyerModal) flyerModal.setAttribute('hidden', '');
+      }
+      if (closeFlyerBtn) closeFlyerBtn.addEventListener('click', closeFlyer);
+
+      // Prayer Request Modal
+      const prayerModal = document.getElementById('prayer-modal');
+      const prayerForm = document.getElementById('prayer-form');
+      const prayerConfirm = document.getElementById('prayer-confirmation');
+      const closePrayerBtn = document.getElementById('close-prayer-modal');
+      const prayerTriggers = ['open-prayer-top', 'open-prayer-card', 'open-prayer-mobile']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+
+      function openPrayer() {
+        if (!prayerModal) return;
+        prayerModal.removeAttribute('hidden');
+        if (prayerForm) prayerForm.removeAttribute('hidden');
+        if (prayerConfirm) prayerConfirm.setAttribute('hidden', '');
+      }
+      function closePrayer() {
+        if (prayerModal) prayerModal.setAttribute('hidden', '');
+      }
+      prayerTriggers.forEach(btn => btn.addEventListener('click', openPrayer));
+      if (closePrayerBtn) closePrayerBtn.addEventListener('click', closePrayer);
+      if (prayerForm) {
+        prayerForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          prayerForm.setAttribute('hidden', '');
+          if (prayerConfirm) prayerConfirm.removeAttribute('hidden');
+        });
+      }
+
+      // Backdrop click + Escape key to close any open modal
+      [
+        { el: prayerModal, close: closePrayer },
+        { el: flyerModal, close: closeFlyer }
+      ].forEach(({ el, close }) => {
+        if (!el) return;
+        el.addEventListener('click', function (e) {
+          if (e.target === el) close();
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closePrayer();
+          closeFlyer();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
