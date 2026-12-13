@@ -1,0 +1,70 @@
+/* Ramapo tokens. Reasons: docs/design/brand-brief.md. No raw values outside this file. */
+:root {
+  /* Colour; ratios are WCAG contrast, worst case across cream and sand */
+  --ground: #FBF7EF;        /* warm cream */
+  --ground-alt: #F3ECDF;    /* sand, alternate sections */
+  --ground-deep: #163B59;   /* about, footer */
+  --text: #151E27;          /* 14.34 */
+  --text-muted: #424F5C;    /* 7.14 on sand */
+  --text-on-deep: #FFFFFF;  /* 11.64 on deep */
+  --heading-accent: #163B59;/* pastor's letter, 9.91 */
+  --accent: #256898;        /* links 5.09; white on it 5.98 */
+  --accent-hover: #1D557E;  /* white on it 7.92 */
+  --on-accent: #FFFFFF;
+  --label: #7E5C1E;         /* gold, 5.20 */
+  --label-on-deep: #EBD4A7; /* 8.04 on deep */
+  --line: #D9D0C0;          /* decorative hairline only */
+  --control: #857B6A;       /* field borders, 3.55 on sand, 4.17 on the white field */
+  --danger: #A32D22;        /* 6.65 on cream; always with words */
+  --focus: #256898;         /* white when on deep or on the lake */
+  --field: #FFFFFF;
+  --scrim-strong: rgb(22 59 89 / 0.86); /* deep blue behind words on the lake */
+  --scrim-mid: rgb(22 59 89 / 0.78);
+  --scrim-none: rgb(22 59 89 / 0);
+  --backdrop: rgb(21 30 39 / 0.8);
+
+  /* Type */
+  --font-display: "Noto Serif", Georgia, serif;
+  --font-body: "Noto Sans", system-ui, sans-serif;
+  --size-1: 0.875rem;  /* 14 labels, captions */
+  --size-2: 1.0625rem; /* 17 body */
+  --size-3: 1.25rem;   /* 20 row titles */
+  --size-4: 1.75rem;   /* 28 phone section headings, letter */
+  --size-5: 2.5rem;    /* 40 phone hero, desktop section headings */
+  --size-6: 3.5rem;    /* 56 desktop hero */
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --leading-tight: 1.2;
+  --leading-body: 1.6;
+  --measure: 62ch;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --space-7: 6rem;
+  --margin-phone: 1.25rem;
+  --margin-wide: 2.5rem;
+  --column: 70rem;
+  --letter: 46rem;
+  --lede: 34rem;
+  --dialog: 36rem;
+  --header: 4.5rem;
+  --logo: 3rem;
+  --hero: 35rem;
+  --hero-wide: 40rem;
+  --date-column: 4.5rem;
+  --time-column: 6rem;
+  --line-width: 1px;
+  --focus-width: 3px;
+
+  /* Shape, targets, motion */
+  --radius: 0.5rem;
+  --target: 2.75rem; /* 44 minimum */
+  --button: 3rem;    /* 48 */
+  --duration: 200ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
