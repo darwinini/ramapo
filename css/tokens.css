@@ -3,11 +3,11 @@
   /* Colour; ratios are WCAG contrast, worst case across cream and sand */
   --ground: #FBF7EF;        /* warm cream */
   --ground-alt: #F3ECDF;    /* sand, alternate sections */
-  --ground-deep: #163B59;   /* about, footer */
+  --ground-deep: #163B59;   /* letter, about, footer */
   --text: #151E27;          /* 14.34 */
   --text-muted: #424F5C;    /* 7.14 on sand */
   --text-on-deep: #FFFFFF;  /* 11.64 on deep */
-  --heading-accent: #163B59;/* pastor's letter, 9.91 */
+  --heading-accent: #163B59;/* worship times, 9.91 */
   --accent: #256898;        /* links 5.09; white on it 5.98 */
   --accent-hover: #1D557E;  /* white on it 7.92 */
   --on-accent: #FFFFFF;
@@ -20,6 +20,7 @@
   --field: #FFFFFF;
   --scrim-strong: rgb(22 59 89 / 0.86); /* deep blue behind words on the lake */
   --scrim-mid: rgb(22 59 89 / 0.78);
+  --scrim-soft: rgb(22 59 89 / 0.64); /* About photo, top edge */
   --scrim-none: rgb(22 59 89 / 0);
   --backdrop: rgb(21 30 39 / 0.8);
 
@@ -60,8 +61,8 @@
   --logo: 3rem;
   --hero: 35rem;
   --hero-wide: 44rem;
-  --date-column: 4.5rem;
-  --time-column: 6rem;
+  --emblem: 9rem;
+  --time-column: 8rem;
   --line-width: 1px;
   --focus-width: 3px;
   --mark: 2px;

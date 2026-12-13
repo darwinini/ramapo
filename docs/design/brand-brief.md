@@ -24,23 +24,25 @@ Personality, 1–5: sincerity 5 · competence 3 · sophistication 2 · ruggednes
 | Motion | Cards lift, zoom, fade in | Lake video only; 200ms colour changes | Calm; the lake is the one moving thing (B) |
 
 ## Layout rules
-- **One left edge** for everything, hero included: 20px margin on phones, 40px on tablets, 1120px column on desktop.
+- **One left edge** for everything, hero included: 20px margin on phones, 40px on tablets, 1120px column on desktop. Exception: the three club cards (section 9) are centred.
 - **One spacing scale:** 4, 8, 16, 24, 40, 64, 96. Each section has 64 above and below on phones, 96 on desktop.
 - **One button:** solid blue, 48px tall, 8px corners; white on the lake. Every other action is a text link with a 44px target.
 - **Six type sizes, two weights.** Sentence case; no spaced-out capitals.
-- **Boxes only for dialogs and form fields.** Lists use a single hairline between rows.
+- **Boxes only for dialogs and form fields.** Lists use a single hairline between rows. Exception: the three club cards (section 9).
 
 ## Section by section
-1. **Top strip:** removed. Address moves to the worship times; prayer to the menu. Facebook and Instagram return to the footer once we have the church's real page addresses.
+1. **Top strip:** removed. Address moves to the hero and the footer; prayer to the menu. Facebook and Instagram return to the footer once we have the church's real page addresses.
 2. **Header:** logo and menu, one hairline. Desktop keeps the full menu.
 3. **Lake:** left-aligned, one button, and a search bar that opens a picture search of the page. Pause button moves to the top right, clear of the worship times.
 4. **Worship times:** a plain list on cream, not a floating card.
 5. **Photos:** two large ones instead of four small cards.
-6. **Pastor's letter:** kept word for word, still without a portrait.
-7. **Events:** no filter bar; six dated rows do not need one, which also ends the empty "Ministries" result. The whole row opens the flyer. The men's flyer shows whole, unframed, its label below it. The December 12 event goes.
+6. **Pastor's letter:** kept word for word, without a portrait, white on deep blue with a gold accent.
+7. **Events:** no filter bar; six picture rows do not need one, which also ends the empty "Ministries" result. The whole row opens the flyer. The men's flyer shows whole, unframed, its label below it. The December 12 event goes.
 8. **Prayer, giving, Bible studies:** three plain rows, not three cards.
-9. **Ministries:** a simple list of the eight, not links that go nowhere; "Twelve" is removed.
-10. **About and footer:** flat deep blue, no gradient or glass boxes.
+9. **Ministries:** Adventurers, Pathfinders and Adventist Youth lead in three centred cards with the world church's own emblems in full colour, logo on top; the other six follow as a list with plain line icons, no tiles. "Twelve" is removed.
+10. **About and footer:** the lake photo again under deep blue, then a flat blue footer.
+
+**Revised 2026-12-13:** Darwin Garcia found the first version plain, and approved the emblems, flyer pictures, blue letter, second lake photo and larger times. The club emblems belong to the worldwide Seventh-day Adventist Church and are shown, unaltered, for Ramapo's own clubs.
 
 ## Build
 Plain CSS replaces the Tailwind CDN, fonts and icons are served from our own files, and images become WebP at display size. Light theme only: a stated exception to the quality bar's dark-theme check.

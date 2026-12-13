@@ -69,7 +69,7 @@
     return svg;
   };
   const makePicture = (item) => {
-    const box = make('span', 'result-picture');
+    const box = make('span', 'picture' + ('emblem' in item.el.dataset ? ' is-emblem' : ''));
     if (item.thumb) {
       const img = make('img');
       img.src = item.thumb;

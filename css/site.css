@@ -49,6 +49,7 @@ main:focus, #prayer-result:focus { outline: none; }
 .section-deep { background: var(--ground-deep); color: var(--text-on-deep); --focus: var(--text-on-deep); }
 .section-head { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
 .muted { color: var(--text-muted); }
+.section-deep .muted { color: inherit; }
 .label { color: var(--label); font-size: var(--size-1); font-weight: var(--weight-strong); }
 .tabular { font-variant-numeric: tabular-nums lining-nums; }
 .visually-hidden {
@@ -204,7 +205,7 @@ main:focus, #prayer-result:focus { outline: none; }
   padding-block: var(--space-3);
   border-top: var(--line-width) solid var(--line);
 }
-.time { font-family: var(--font-display); font-size: var(--size-3); white-space: nowrap; }
+.time { color: var(--heading-accent); font-family: var(--font-display); font-size: var(--size-4); line-height: var(--leading-tight); white-space: nowrap; }
 
 /* Photos */
 .photos { display: grid; gap: var(--space-5); }
@@ -215,11 +216,11 @@ main:focus, #prayer-result:focus { outline: none; }
 .letter blockquote {
   max-width: var(--letter);
   margin-bottom: var(--space-4);
-  color: var(--heading-accent);
   font-family: var(--font-display);
   font-size: var(--size-3);
   text-wrap: pretty;
 }
+.letter figcaption h3 { color: var(--label-on-deep); }
 .letter figcaption { display: grid; gap: var(--space-1); }
 
 /* Events */
@@ -230,16 +231,17 @@ main:focus, #prayer-result:focus { outline: none; }
 .event-list { border-bottom: var(--line-width) solid var(--line); }
 .event {
   display: grid;
-  grid-template-columns: var(--date-column) 1fr auto;
+  grid-template-columns: var(--thumb) 1fr auto;
   gap: var(--space-3);
-  align-items: baseline;
+  align-items: center;
   padding-block: var(--space-3);
   border-top: var(--line-width) solid var(--line);
   color: inherit;
   text-decoration: none;
 }
 .event-text { display: grid; gap: var(--space-1); }
-.event .icon { align-self: center; color: var(--accent); }
+.event img { border-radius: var(--radius); }
+.event .icon { color: var(--accent); }
 .event-title, .feature-title {
   font-size: var(--size-3);
   font-weight: var(--weight-strong);
@@ -257,9 +259,20 @@ main:focus, #prayer-result:focus { outline: none; }
   border-top: var(--line-width) solid var(--line);
 }
 .ministries { display: grid; }
-.ministries > li { padding-block: var(--space-3); border-top: var(--line-width) solid var(--line); }
+.ministries > li { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-top: var(--line-width) solid var(--line); }
+.ministry-icon { flex: none; width: var(--space-5); height: var(--space-5); color: var(--accent); }
+.ministry-icon .icon { width: 100%; height: 100%; stroke-width: 1.25; }
+
+/* Clubs with the world church's emblems: logo on top, name, ages, one line */
+.clubs { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
+.clubs > li { display: grid; justify-items: center; align-content: start; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius); background: var(--ground-alt); text-align: center; }
+.clubs img { width: var(--emblem); height: var(--emblem); margin-bottom: var(--space-3); object-fit: contain; }
 
 /* About and footer */
+.lake { position: relative; overflow: hidden; }
+.lake-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lake::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--ground-deep), var(--scrim-soft)); }
+.lake .wrap { position: relative; z-index: 1; }
 .about p + p { margin-top: var(--space-3); }
 .site-footer { padding-bottom: var(--space-5); }
 .footer-grid {
@@ -352,10 +365,12 @@ form { display: grid; gap: var(--space-4); }
 }
 .result:hover, .result:focus { background: var(--ground-alt); }
 .result:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
-.result-picture { display: grid; place-items: center; width: var(--thumb); height: var(--thumb); overflow: hidden; border-radius: var(--radius); background: var(--ground-alt); color: var(--accent); }
-.result:hover .result-picture, .result:focus .result-picture { background: var(--ground); }
-.result-picture img { width: 100%; height: 100%; object-fit: cover; }
-.result-picture .icon { width: var(--space-4); height: var(--space-4); }
+.picture { display: grid; place-items: center; width: var(--thumb); height: var(--thumb); overflow: hidden; border-radius: var(--radius); background: var(--ground-alt); color: var(--accent); }
+.result:hover .picture, .result:focus .picture { background: var(--ground); }
+.picture img { width: 100%; height: 100%; object-fit: cover; }
+.picture.is-emblem { background: none; border-radius: 0; }
+.picture.is-emblem img { object-fit: contain; }
+.picture .icon { width: var(--space-4); height: var(--space-4); }
 .result-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--label); text-decoration-thickness: var(--mark); text-underline-offset: var(--space-1); }
 .search-empty { display: grid; gap: var(--space-2); padding-block: var(--space-3); }
@@ -375,6 +390,7 @@ li[data-find], figure[data-find] { scroll-margin-top: calc(var(--header) + var(-
   .photos { grid-template-columns: 1fr 1fr; gap: var(--space-4); }
   .letter blockquote { font-size: var(--size-4); }
   .events { grid-template-columns: 2fr 3fr; }
+  .clubs { grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
   .times, .ministries { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-5); }
   .rows > li { grid-template-columns: 1fr auto; column-gap: var(--space-5); align-items: center; }
   .rows .text-link { grid-column: 2; grid-row: 1 / span 2; }
@@ -408,7 +424,8 @@ li[data-find], figure[data-find] { scroll-margin-top: calc(var(--header) + var(-
     font-weight: var(--weight-strong);
     white-space: nowrap;
   }
-  .times, .ministries { grid-template-columns: repeat(4, 1fr); column-gap: var(--space-4); }
+  .times { grid-template-columns: repeat(4, 1fr); column-gap: var(--space-4); }
+  .ministries { grid-template-columns: repeat(3, 1fr); column-gap: var(--space-4); }
   .times > li { grid-template-columns: 1fr; gap: var(--space-2); align-content: start; }
   .events { grid-template-columns: 1fr 2fr; column-gap: var(--space-6); }
 }
