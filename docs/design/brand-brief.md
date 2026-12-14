@@ -1,7 +1,7 @@
 # Ramapo brand brief
 
 **Status:** approved by Darwin Garcia, 2026-12-13, including Noto Sans, light theme only, no filter bar, and the Bible and table photos. Values: `css/tokens.css`.
-Evidence grades: **A** research · **B** convention · **C** preference. Proposed tier: T1.
+Evidence grades: **A** research · **B** convention · **C** preference. Tier: T1, confirmed 2026-12-13.
 
 ## Who it is for
 Someone in Rockland County, on a phone, deciding whether to come this Saturday; and a member checking a time or a flyer. This is an assumption: no visitor has been interviewed yet.
@@ -39,7 +39,7 @@ Order set by Darwin Garcia, 2026-12-13: lake, welcome letter, worship times, eve
 4. **Pastor's letter:** kept word for word, without a portrait, white on deep blue with a gold accent.
 5. **Worship times:** a plain list on cream, not a floating card.
 6. **Events:** no filter bar; six picture rows do not need one, which also ends the empty "Ministries" result. The whole row opens the flyer. The men's flyer shows whole, unframed, its label below it. The December 12 event goes.
-   **Adventist news**, directly below: a carousel of six stories with photos, three at a time (one on a phone), requested by Darwin Garcia 2026-12-13. It reads the North American Division and the Atlantic Union Gleaner live, so nobody updates it by hand, and every story links to its publisher. Photos load from the publisher and are never copied here; stories with agency photos are skipped. Adventist News Network is a link only, because its site refuses automated reading (checked 2026-12-13). It moves on every 8 seconds, stops on hover, focus, swipe or the pause button, and starts paused under reduced motion.
+   **Adventist news**, directly below: a carousel of six stories with photos, three at a time (one on a phone), requested by Darwin Garcia 2026-12-13. It reads the North American Division and the Atlantic Union Gleaner live, so nobody updates it by hand, and every story links to its publisher. Photos load from the publisher and are never copied here. Darwin Garcia chose on 2026-12-13 to publish with photos before asking the two publishers; if either objects, its entry in `SOURCES` comes out of `js/news.js`. Also, stories with agency photos are skipped. Adventist News Network is a link only, because its site refuses automated reading (checked 2026-12-13). It moves on every 8 seconds, stops on hover, focus, swipe or the pause button, and starts paused under reduced motion.
 7. **Photos:** two large ones instead of four small cards.
 8. **Prayer, giving, Bible studies:** three plain rows, not three cards.
 9. **Ministries:** Adventurers, Pathfinders and Adventist Youth lead in three centred cards with the world church's own emblems in full colour, logo on top; the other six follow as a list with plain line icons, no tiles. "Twelve" is removed.

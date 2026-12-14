@@ -1,0 +1,16 @@
+# Ramapo Seventh-day Adventist Church website
+
+TIER: 1 | OVERLAYS: none | STANDARD: 1.18
+
+**Owner:** Darwin Garcia
+**Purpose:** tell visitors and members when and where to come, what is coming up, and how to ask for prayer.
+**Live:** https://darwinini.github.io/ramapo/, published by GitHub Pages from `main`.
+
+Plain HTML, CSS and JavaScript. There is no build step and no package to install.
+
+- `npm run verify` checks the files, then the page in headless Chrome. Needs Node 22 or later and Google Chrome. Run it before every pull request.
+- Design decisions: `docs/design/brand-brief.md`. Colours, type and spacing: `css/tokens.css`.
+- News: `js/news.js` reads the North American Division and the Atlantic Union Gleaner each time the page opens. Nobody updates it by hand.
+- Top of the page: add a second `.hero-slide` in `index.html` and the arrows and rotation appear.
+
+**To undo a release:** `git revert -m 1 <merge commit>` in a pull request. Pages republishes the previous page after it merges.
