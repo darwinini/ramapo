@@ -44,7 +44,9 @@
       const box = dialog.getBoundingClientRect();
       const outside = e.target === dialog &&
         (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
-      if (outside || e.target.closest('[data-close]')) dialog.close();
+      // A stray tap outside must not wipe a request someone is writing; Escape and the close button still work
+      const writing = [...dialog.querySelectorAll('textarea')].some((field) => field.value.trim());
+      if ((outside && !writing) || e.target.closest('[data-close]')) dialog.close();
     });
   });
 

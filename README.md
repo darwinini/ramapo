@@ -6,7 +6,7 @@ TIER: 1 | OVERLAYS: none | STANDARD: 1.18
 **Purpose:** tell visitors and members when and where to come, what is coming up, and how to ask for prayer.
 **Live:** https://darwinini.github.io/ramapo/, published by GitHub Pages from `main`.
 
-Plain HTML, CSS and JavaScript. There is no build step and no package to install.
+Plain HTML, CSS and JavaScript. Nothing to install; the only step after editing `css/` or `js/` is `npm run stamp`.
 
 - `npm run verify` checks the files, then the page in headless Chrome. Needs Node 22 or later and Google Chrome. Run it before every pull request.
 - `npm run stamp` after any change to `css/` or `js/`, so browsers fetch the new files together with the page.

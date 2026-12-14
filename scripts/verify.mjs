@@ -37,7 +37,8 @@ const files = [
 const inGit = new Set(spawnSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8' }).stdout.split('\n'));
 const missing = files.map((file) => file.split('?')[0]).filter((file) => !inGit.has(file));
 check('every local file is in git', files.length > 0 && !missing.length, missing.join(', '));
-check('styles and scripts carry their current version', stamped(root) === html, 'run npm run stamp');
+check('styles and scripts carry their current version', stamped(root) === html
+  && [...html.matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
 const unsafe = [...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
@@ -144,6 +145,14 @@ try {
     const page = await openPage(port, width);
     const at = ' at ' + width;
     check('no sideways scroll' + at, await page.run('document.documentElement.scrollWidth <= innerWidth'));
+    check('search finds the Bible studies' + at, await page.run(`(() => {
+      document.querySelector('[data-open-search]').click();
+      const input = document.getElementById('search-input');
+      const count = (words) => { input.value = words; input.dispatchEvent(new Event('input', { bubbles: true })); return document.querySelectorAll('#search-results .result').length; };
+      const found = [count('bible studies'), count('picture of god')];
+      document.getElementById('search-dialog').close();
+      return found[0] >= 3 && found[1] >= 1;
+    })()`));
     check('search finds prayer' + at, await page.run(`(() => {
       document.querySelector('[data-open-search]').click();
       const input = document.getElementById('search-input');
@@ -155,7 +164,7 @@ try {
     {
       check('six good stories, every bad one refused' + at, await page.run("document.querySelectorAll('#news .story').length === 6 && !document.getElementById('news').textContent.includes('Bad ')"));
       check('stories link only to their publisher' + at, await page.run("[...document.querySelectorAll('#news .story')].every((a) => ['www.nadadventist.org', 'atlanticuniongleaner.org'].includes(new URL(a.href).hostname))"));
-      check('publishers are asked under our own address' + at, page.asked.length === 2 && page.asked.every((name) => name === new URL(home).host), page.asked.join(', '));
+      check('publishers are asked under our own address' + at, page.asked.length === 2 && page.asked.every((name) => name === new URL(home).origin), page.asked.join(', '));
       check('carousel: ' + (width < 700 ? 'one story' : 'three stories') + ' across, in one row, with rounded cards' + at, await page.run(`(() => {
         const track = document.getElementById('news-track').getBoundingClientRect();
         const cards = [...document.querySelectorAll('#news .story')];

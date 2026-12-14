@@ -72,7 +72,7 @@
   /* Shape, targets, motion */
   --radius: 0.5rem;
   --radius-pill: 999px; /* secondary actions */
-  --radius-card: 1rem; /* news cards only */
+  --radius-card: 1rem; /* cards and large pictures */
   --target: 2.75rem; /* 44 minimum */
   --button: 3rem;    /* 48 */
   --duration: 200ms;

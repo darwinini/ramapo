@@ -9,11 +9,11 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=18f06209">
-  <link rel="stylesheet" href="./css/site.css?v=18f06209">
-  <script src="./js/site.js?v=18f06209" defer></script>
-  <script src="./js/news.js?v=18f06209" defer></script>
-  <script src="./js/search.js?v=18f06209" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=98980cac">
+  <link rel="stylesheet" href="./css/site.css?v=98980cac">
+  <script src="./js/site.js?v=98980cac" defer></script>
+  <script src="./js/news.js?v=98980cac" defer></script>
+  <script src="./js/search.js?v=98980cac" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -177,7 +177,7 @@
     </section>
 
     <!-- News loads itself: js/news.js reads the publishers' newest stories each time the page opens -->
-    <section id="news" class="section section-alt news" data-carousel aria-labelledby="news-title">
+    <section id="news" class="section news" data-carousel aria-labelledby="news-title">
       <div class="wrap">
         <div class="news-head">
           <div class="section-head">
@@ -202,12 +202,12 @@
         <template id="news-card">
           <a class="story" target="_blank" rel="noopener noreferrer">
             <img width="768" height="512" loading="lazy" referrerpolicy="no-referrer" alt="">
-            <span class="story-body">
+            <div class="story-body">
               <span class="label tabular"><span data-source></span> <span data-date></span></span>
-              <span class="story-title event-title" data-title></span>
+              <h3 class="story-title event-title" data-title></h3>
               <span class="pill">Learn more <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></span>
               <span class="story-credit" data-credit></span>
-            </span>
+            </div>
             <span class="visually-hidden">(opens in a new tab)</span>
           </a>
         </template>
@@ -219,7 +219,7 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="experience-title">
+    <section class="section section-alt" aria-labelledby="experience-title">
       <div class="wrap">
         <div class="section-head"><h2 id="experience-title">Experience Ramapo</h2></div>
         <div class="photos">
@@ -235,7 +235,7 @@
       </div>
     </section>
 
-    <section id="bible-studies" class="section section-deep" aria-labelledby="studies-title">
+    <section id="bible-studies" class="section section-deep" aria-labelledby="studies-title" data-find="Church" data-icon="book" data-keys="bible studies learn scripture picture of god estudios biblia">
       <div class="wrap">
         <div class="studies-head">
           <div class="section-head">
@@ -245,7 +245,7 @@
           <a class="pill" href="https://apictureofgod.com/en/" target="_blank" rel="noopener noreferrer">See A Picture of God <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
         </div>
         <ul class="studies">
-          <li id="amazing-facts" data-find="Church" data-thumb="./assets/thumbs/study-reading.webp" data-full="./assets/study-reading.webp" data-keys="lessons guides study bible estudios biblia">
+          <li id="amazing-facts" data-find="Church" data-thumb="./assets/thumbs/study-reading.webp" data-full="./assets/study-reading.webp" data-keys="lessons guides study studies bible estudios biblia">
             <img src="./assets/study-reading.webp" width="800" height="533" loading="lazy" alt="Man in a white sweater reading outdoors">
             <div class="study-body">
               <h3>Amazing Facts</h3>
@@ -266,7 +266,7 @@
             <div class="study-body">
               <h3>Ellen G. White</h3>
               <p class="muted">Read, search or listen to her books in many languages.</p>
-              <a class="pill" href="https://egwwritings.org/" target="_blank" rel="noopener noreferrer">Her books <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+              <a class="pill" href="https://egwwritings.org/" target="_blank" rel="noopener noreferrer">Read books <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
             </div>
           </li>
           <li id="beliefs" data-find="Church" data-thumb="./assets/thumbs/study-sunrise.webp" data-full="./assets/study-sunrise.webp" data-keys="28 27 fundamental beliefs doctrine creencias">
@@ -274,7 +274,7 @@
             <div class="study-body">
               <h3>Our 28 beliefs</h3>
               <p class="muted">What Seventh-day Adventists believe, drawn from the Bible.</p>
-              <a class="pill" href="https://www.adventist.org/beliefs/" target="_blank" rel="noopener noreferrer">Our beliefs <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+              <a class="pill" href="https://www.adventist.org/beliefs/" target="_blank" rel="noopener noreferrer">Read all 28 <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
             </div>
           </li>
         </ul>
