@@ -106,9 +106,9 @@
     button.addEventListener('click', () => setRotating(!rotating));
     track.addEventListener('touchstart', () => setRotating(false), { passive: true });
     track.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) setRotating(false); }, { passive: true });
-    new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }, { threshold: 0.5 }).observe(track);
+    new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; }, { threshold: 0.5 }).observe(track);
     setInterval(() => {
-      const busy = track.matches(':hover, :focus-within') || document.hidden || document.querySelector('dialog[open]');
+      const busy = track.matches(':hover, :focus-within') || document.hidden || document.querySelector('dialog[open]') || root.hasAttribute('aria-busy');
       if (rotating && onScreen && !busy) move(1);
     }, 8000);
     setRotating(rotating);

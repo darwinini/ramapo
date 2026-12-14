@@ -26,9 +26,16 @@ const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 check('ids are unique', new Set(ids).size === ids.length, ids.filter((id, i) => ids.indexOf(id) !== i).join(', '));
 const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== 'top' && !ids.includes(id));
 check('links within the page lead somewhere', !anchors.length, anchors.join(', '));
-const files = [...html.matchAll(/(?:src|href|poster|data-thumb|data-full)="(\.\/[^"]+)"/g)].map((m) => m[1]);
-const missing = files.filter((file) => !existsSync(join(root, file)));
-check('every local file exists', !missing.length, missing.join(', '));
+const css = readFileSync(join(root, 'css', 'site.css'), 'utf8');
+const files = [
+  ...[...html.matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"]+)"/g)].map((m) => m[1]),
+  ...[...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((part) => part.trim().split(' ')[0].replace('./', ''))),
+  ...[...css.matchAll(/url\("\.\.\/([^"]+)"\)/g)].map((m) => m[1]),
+];
+// Git's own list, because GitHub Pages cares about capital letters and a Mac does not
+const inGit = new Set(spawnSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8' }).stdout.split('\n'));
+const missing = files.filter((file) => !inGit.has(file));
+check('every local file is in git', files.length > 0 && !missing.length, missing.join(', '));
 const unsafe = [...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
@@ -49,18 +56,31 @@ const home = 'http://127.0.0.1:' + server.address().port + '/';
 const profile = mkdtempSync(join(tmpdir(), 'ramapo-verify-'));
 const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 
-const madeUpStories = (site, photos) => Array.from({ length: 4 }, (_, i) => ({
-  title: { rendered: 'Sample story ' + (i + 1) + ' &amp; <img src=x onerror="window.hacked=1">' },
-  excerpt: { rendered: '<p>Sample summary [&hellip;]</p>' },
-  link: site + '/sample-' + i + '/',
-  date_gmt: '2026-01-0' + (9 - i) + 'T12:00:00',
-  _embedded: { 'wp:featuredmedia': [{
-    caption: { rendered: i === 0 ? 'Getty Images stock photo' : 'Photo: Sample Person' },
-    media_details: { sizes: { m: { width: 768, height: 512, source_url: photos + '/sample.jpg' } } },
-  }] },
-}));
+// Six posts that must never appear, then a stock photo, then good ones
+const madeUpStories = (site, photos, few) => {
+  const post = (title, changes = {}, photo = photos + '/sample.webp', caption = 'Photo: Sample Person') => ({
+    title: { rendered: title },
+    excerpt: { rendered: '<p>Sample summary <img src=x onerror="window.hacked=1"><script>window.hacked=1</script></p>' },
+    link: site + '/sample/',
+    date_gmt: '2026-01-09T12:00:00',
+    _embedded: { 'wp:featuredmedia': [{ caption: { rendered: caption }, media_details: { sizes: { m: { width: 768, height: 512, source_url: photo } } } }] },
+    ...changes,
+  });
+  const good = (n) => post('Sample story ' + n + ' &amp; <img src=x onerror="window.hacked=1">');
+  const stock = post('Bad stock photo', {}, undefined, 'Getty Images');
+  if (few) return [stock, good(1)];
+  return [
+    null,
+    {},
+    post('Bad link', { link: 'javascript:window.hacked=1' }),
+    post('Bad site', { link: site + '.example.com/sample/' }),
+    post('Bad photo', {}, 'https://example.com/sample.webp'),
+    post('Bad date', { date_gmt: 'soon' }),
+    stock, good(1), good(2), good(3), good(4),
+  ];
+};
 
-const openPage = async (port, width, { reduced = false, offline = false, single = false } = {}) => {
+const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false } = {}) => {
   const tab = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
   const socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((done) => { socket.onopen = done; });
@@ -76,13 +96,19 @@ const openPage = async (port, width, { reduced = false, offline = false, single 
       const { requestId, request } = message.params;
       const url = new URL(request.url);
       if (request.url.startsWith(home)) send('Fetch.continueRequest', { requestId });
-      else if (offline || !url.pathname.includes('/wp-json/') || (single && url.hostname !== 'www.nadadventist.org')) send('Fetch.failRequest', { requestId, errorReason: 'Failed' });
+      else if (offline) send('Fetch.failRequest', { requestId, errorReason: 'Failed' });
+      else if (url.pathname === '/sample.webp') {
+        send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'image/webp' }], body: readFileSync(join(root, 'assets/photo-table-800.webp')).toString('base64') });
+      } else if (!url.pathname.includes('/wp-json/')) send('Fetch.failRequest', { requestId, errorReason: 'Failed' });
+      else if ((oneDown || single) && url.hostname !== 'www.nadadventist.org') {
+        send('Fetch.fulfillRequest', { requestId, responseCode: 503, responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }] });
+      }
       else {
         const photos = url.hostname === 'www.nadadventist.org' ? 'https://assets.adventistconnect.org' : url.origin;
         send('Fetch.fulfillRequest', {
           requestId, responseCode: 200,
           responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }, { name: 'content-type', value: 'application/json' }],
-          body: Buffer.from(JSON.stringify(madeUpStories(url.origin, photos).slice(0, single ? 2 : 4))).toString('base64'),
+          body: Buffer.from(JSON.stringify(madeUpStories(url.origin, photos, single))).toString('base64'),
         });
       }
     }
@@ -103,6 +129,8 @@ const openPage = async (port, width, { reduced = false, offline = false, single 
   return { run, errors, close: () => { socket.close(); return fetch('http://127.0.0.1:' + port + '/json/close/' + tab.id); } };
 };
 
+const tooLong = setTimeout(() => { console.log('FAIL  stopped after six minutes'); chrome.kill(); process.exit(1); }, 360000);
+
 try {
   const portFile = join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 50 && !existsSync(portFile); i++) await wait(200);
@@ -120,11 +148,13 @@ try {
       document.getElementById('search-dialog').close();
       return found > 0;
     })()`));
-    if (await page.run("!!document.getElementById('news-track')")) {
-      check('six news stories, stock photos skipped' + at, await page.run("document.querySelectorAll('#news .story').length === 6 && !document.getElementById('news').textContent.includes('Sample story 1 ')"));
+    {
+      check('six good stories, every bad one refused' + at, await page.run("document.querySelectorAll('#news .story').length === 6 && !document.getElementById('news').textContent.includes('Bad ')"));
+      check('stories link only to their publisher' + at, await page.run("[...document.querySelectorAll('#news .story')].every((a) => ['www.nadadventist.org', 'atlanticuniongleaner.org'].includes(new URL(a.href).hostname))"));
       check('publisher text cannot run code' + at, await page.run("!window.hacked && !document.querySelector('#news [onerror]')"));
       const before = await page.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' }); document.getElementById('news-track').scrollLeft");
       await wait(9500);
+      check('story photos load' + at, await page.run("document.querySelector('#news .story img').naturalWidth > 0"));
       check('news moves on by itself' + at, await page.run("document.getElementById('news-track').scrollLeft") > before);
       await page.run("document.querySelector('#news [data-next]').click()");
       await wait(1200);
@@ -132,14 +162,31 @@ try {
       await wait(9000);
       check('news stops once a visitor takes over' + at, await page.run("document.getElementById('news-track').scrollLeft") === stopped);
     }
+    if (width === 1280) {
+      check('search previews a story with its photo', await page.run(`(() => {
+        document.querySelector('[data-open-search]').click();
+        const input = document.getElementById('search-input');
+        input.value = 'sample'; input.dispatchEvent(new Event('input'));
+        const shown = !!document.querySelector('#search-preview img[src$="sample.webp"]');
+        document.getElementById('search-dialog').close();
+        return shown;
+      })()`));
+    }
     check('no script errors' + at, !page.errors.length, page.errors.join(' | '));
     await page.close();
   }
 
-  if (html.includes('id="news-track"')) {
+  {
     const calm = await openPage(port, 390, { reduced: true });
     check('news starts paused under reduced motion', await calm.run("document.querySelector('#news [data-toggle]').getAttribute('aria-label').startsWith('Play')"));
+    await calm.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' })");
+    await wait(9000);
+    check('news stays still under reduced motion', await calm.run("document.getElementById('news-track').scrollLeft") === 0);
     await calm.close();
+    const partial = await openPage(port, 1280, { oneDown: true });
+    check('one publisher down: three stories, no arrows, and the page says so', await partial.run("document.querySelectorAll('#news .story').length === 3 && getComputedStyle(document.querySelector('#news [data-controls]')).display === 'none' && document.getElementById('news-status').textContent.includes('could not load stories from the Atlantic Union Gleaner')"));
+    check('one publisher down: no script errors', !partial.errors.length, partial.errors.join(' | '));
+    await partial.close();
     const down = await openPage(port, 1280, { offline: true });
     check('publishers down: links stay, empty carousel goes', await down.run("getComputedStyle(document.getElementById('news-track')).display === 'none' && document.querySelectorAll('.news-sources a').length === 3"));
     check('publishers down: the page says so', await down.run("document.getElementById('news-status').textContent.includes('could not load')"));
@@ -155,6 +202,7 @@ try {
 } catch (error) {
   check('page checks ran', false, error.message);
 } finally {
+  clearTimeout(tooLong);
   const gone = new Promise((done) => chrome.once('exit', done));
   chrome.kill();
   await gone;
