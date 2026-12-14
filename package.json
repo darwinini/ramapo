@@ -5,6 +5,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "standard:check": "$HOME/engineering-standard/scripts/standard-check.sh",
+    "stamp": "node scripts/stamp.mjs",
     "verify": "npm run standard:check && node scripts/verify.mjs"
   }
 }

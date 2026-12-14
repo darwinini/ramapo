@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
+import { stamped } from './stamp.mjs';
 
 const root = resolve(process.argv[2] || join(import.meta.dirname, '..'));
 const chromePath = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -34,8 +35,9 @@ const files = [
 ];
 // Git's own list, because GitHub Pages cares about capital letters and a Mac does not
 const inGit = new Set(spawnSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8' }).stdout.split('\n'));
-const missing = files.filter((file) => !inGit.has(file));
+const missing = files.map((file) => file.split('?')[0]).filter((file) => !inGit.has(file));
 check('every local file is in git', files.length > 0 && !missing.length, missing.join(', '));
+check('styles and scripts carry their current version', stamped(root) === html, 'run npm run stamp');
 const unsafe = [...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
@@ -154,6 +156,13 @@ try {
       check('six good stories, every bad one refused' + at, await page.run("document.querySelectorAll('#news .story').length === 6 && !document.getElementById('news').textContent.includes('Bad ')"));
       check('stories link only to their publisher' + at, await page.run("[...document.querySelectorAll('#news .story')].every((a) => ['www.nadadventist.org', 'atlanticuniongleaner.org'].includes(new URL(a.href).hostname))"));
       check('publishers are asked under our own address' + at, page.asked.length === 2 && page.asked.every((name) => name === new URL(home).host), page.asked.join(', '));
+      check('carousel: ' + (width < 700 ? 'one story' : 'three stories') + ' across, in one row, with rounded cards' + at, await page.run(`(() => {
+        const track = document.getElementById('news-track').getBoundingClientRect();
+        const cards = [...document.querySelectorAll('#news .story')];
+        const boxes = cards.map((card) => card.getBoundingClientRect());
+        const inView = boxes.filter((box) => box.left >= track.left && box.right <= track.right + 1).length;
+        return inView === ${width < 700 ? 1 : 3} && boxes.every((box) => box.top === boxes[0].top) && parseFloat(getComputedStyle(cards[0]).borderRadius) >= 16;
+      })()`));
       check('publisher text cannot run code' + at, await page.run("!window.hacked && !document.querySelector('#news [onerror]')"));
       const before = await page.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' }); document.getElementById('news-track').scrollLeft");
       await wait(9500);

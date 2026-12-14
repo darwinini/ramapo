@@ -9,6 +9,7 @@ TIER: 1 | OVERLAYS: none | STANDARD: 1.18
 Plain HTML, CSS and JavaScript. There is no build step and no package to install.
 
 - `npm run verify` checks the files, then the page in headless Chrome. Needs Node 22 or later and Google Chrome. Run it before every pull request.
+- `npm run stamp` after any change to `css/` or `js/`, so browsers fetch the new files together with the page.
 - Design decisions: `docs/design/brand-brief.md`. Colours, type and spacing: `css/tokens.css`.
 - News: `js/news.js` reads the North American Division and the Atlantic Union Gleaner each time the page opens. Nobody updates it by hand.
 - Top of the page: add a second `.hero-slide` in `index.html` and the arrows and rotation appear.

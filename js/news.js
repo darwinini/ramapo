@@ -31,7 +31,6 @@
     return {
       source: source.name,
       title: plain(post.title.rendered),
-      summary: plain(post.excerpt.rendered).replace(/\s*(\[…\]|\[\.\.\.\]|…|Read more.*)$/i, '…'),
       link: post.link,
       date: new Date(post.date_gmt + 'Z'),
       photo: sizes.find((s) => s.width >= 720) || sizes[sizes.length - 1],
@@ -52,7 +51,7 @@
   };
 
   const readSource = async (source) => {
-    const query = '?per_page=12&_embed=wp:featuredmedia&_fields=title,excerpt,link,date_gmt,_links,_embedded'
+    const query = '?per_page=12&_embed=wp:featuredmedia&_fields=title,link,date_gmt,_links,_embedded'
       // The division's server caches its answer with permission for whichever site asked first. Naming our own
       // site gives us our own copy; without it, another site asking first locks us out (seen 2026-12-13)
       + '&for=' + encodeURIComponent(location.host);
@@ -77,7 +76,6 @@
     put('source', story.source);
     put('date', story.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }));
     put('title', story.title);
-    put('summary', story.summary);
     put('credit', story.credit ? 'Photo: ' + story.credit : 'Photo via ' + story.source);
     slot.id = 'news-' + (index + 1);
     slot.dataset.find = 'News';
