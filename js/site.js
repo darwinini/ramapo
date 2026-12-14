@@ -71,6 +71,9 @@
       flyerImage.alt = link.dataset.flyer + ' flyer';
       byId('flyer-title').textContent = link.dataset.flyer;
       flyerFull.href = link.href;
+      // data-note corrects something printed wrong in the picture
+      byId('flyer-note').textContent = link.dataset.note || '';
+      byId('flyer-note').hidden = !link.dataset.note;
       flyerDialog.showModal();
     });
   });

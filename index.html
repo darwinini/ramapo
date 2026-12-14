@@ -9,11 +9,11 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=0afeaf0a">
-  <link rel="stylesheet" href="./css/site.css?v=0afeaf0a">
-  <script src="./js/site.js?v=0afeaf0a" defer></script>
-  <script src="./js/news.js?v=0afeaf0a" defer></script>
-  <script src="./js/search.js?v=0afeaf0a" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=18f06209">
+  <link rel="stylesheet" href="./css/site.css?v=18f06209">
+  <script src="./js/site.js?v=18f06209" defer></script>
+  <script src="./js/news.js?v=18f06209" defer></script>
+  <script src="./js/search.js?v=18f06209" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -146,9 +146,9 @@
               <span class="event-text"><span class="label tabular">Every Wed</span><span class="event-title">Wednesday Prayer Meeting</span><span class="muted tabular">7:30–8:15 PM · Zoom ID: 891&nbsp;4271&nbsp;8899</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
-            <li><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-calendar-2026.webp" data-keys="navidad december schedule" data-flyer="Christmas Events Calendar">
+            <li><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-calendar-2026.webp" data-keys="navidad december schedule" data-flyer="Christmas Events Calendar" data-note="Please note: the Christmas Social on December 19 starts at 5:00&nbsp;PM, not 5:30&nbsp;PM as printed.">
               <img src="./assets/thumbs/christmas-calendar-2026.webp" width="176" height="176" loading="lazy" alt="">
-              <span class="event-text"><span class="label tabular">Dec 5–31</span><span class="event-title">Christmas Events Calendar</span><span class="muted">Caroling, business meeting, and year-end prayer</span></span>
+              <span class="event-text"><span class="label tabular">Dec 5–31</span><span class="event-title">Christmas Events Calendar</span><span class="muted">Caroling, business meeting, and year-end prayer. Christmas Social starts at 5:00&nbsp;PM.</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
             <li><a class="event" href="./assets/flyers/christmas-social-dec-19.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-social-dec-19.webp" data-keys="navidad party games" data-flyer="Christmas Social Night">
@@ -387,6 +387,7 @@
       <h2 id="flyer-title">Event flyer</h2>
       <button type="button" class="icon-button" data-close aria-label="Close flyer"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
+    <p id="flyer-note" class="flyer-note" hidden></p>
     <img id="flyer-image" alt="">
     <p id="flyer-error" class="error" role="alert" hidden>This flyer did not load. Check your connection and try again, or email <a class="inline-link" href="mailto:ramaposdachurch@gmail.com">ramaposdachurch@gmail.com</a>.</p>
     <a id="flyer-full" class="pill" href="#events" target="_blank" rel="noopener noreferrer">Open full size <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
