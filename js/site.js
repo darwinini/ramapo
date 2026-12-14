@@ -75,6 +75,46 @@
     });
   });
 
+  // Carousels: the top of the page and the news. With one slide there is nothing to turn, so the arrows stay hidden.
+  // Moves on every 8 seconds, only while on screen and nobody is reading, touching or tabbing through it
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('[data-carousel]').forEach((root) => {
+    const track = root.querySelector('[data-track]');
+    const controls = root.querySelector('[data-controls]');
+    const button = root.querySelector('[data-toggle]');
+    if (track.children.length < 2) return;
+    let rotating = !saveData && !calm.matches;
+    let onScreen = false;
+    const setRotating = (on) => {
+      rotating = on;
+      button.setAttribute('aria-label', (on ? 'Pause' : 'Play') + ' rotating ' + controls.dataset.name);
+      button.querySelector('.icon-play').toggleAttribute('hidden', on);
+      button.querySelector('.icon-pause').toggleAttribute('hidden', !on);
+    };
+    const move = (direction) => {
+      if (track.children.length < 2) return;
+      const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+      const page = step * Math.max(1, Math.round(track.clientWidth / step));
+      const end = track.scrollWidth - track.clientWidth;
+      const atEdge = direction > 0 ? track.scrollLeft >= end - 2 : track.scrollLeft <= 2;
+      const left = atEdge ? (direction > 0 ? 0 : end) : track.scrollLeft + direction * page;
+      track.scrollTo({ left, behavior: calm.matches ? 'auto' : 'smooth' });
+    };
+    // Choosing a direction or swiping means the visitor is in charge, so rotation stops
+    root.querySelector('[data-prev]').addEventListener('click', () => { setRotating(false); move(-1); });
+    root.querySelector('[data-next]').addEventListener('click', () => { setRotating(false); move(1); });
+    button.addEventListener('click', () => setRotating(!rotating));
+    track.addEventListener('touchstart', () => setRotating(false), { passive: true });
+    track.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) setRotating(false); }, { passive: true });
+    new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; }, { threshold: 0.5 }).observe(track);
+    setInterval(() => {
+      const busy = track.matches(':hover, :focus-within') || document.hidden || document.querySelector('dialog[open]') || root.hasAttribute('aria-busy');
+      if (rotating && onScreen && !busy) move(1);
+    }, 8000);
+    setRotating(rotating);
+    controls.hidden = false;
+  });
+
   // Prayer request: a prototype form that sends nothing
   const prayerDialog = byId('prayer-dialog');
   const prayerForm = byId('prayer-form');

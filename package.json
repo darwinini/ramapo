@@ -1,0 +1,10 @@
+{
+  "name": "ramapo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "standard:check": "$HOME/engineering-standard/scripts/standard-check.sh",
+    "verify": "npm run standard:check && node scripts/verify.mjs"
+  }
+}

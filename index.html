@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/site.css">
   <script src="./js/site.js" defer></script>
+  <script src="./js/news.js" defer></script>
   <script src="./js/search.js" defer></script>
 </head>
 <body>
@@ -49,9 +50,10 @@
       </button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="#worship">Worship times</a></li>
           <li><a href="#pastor">Pastor</a></li>
+          <li><a href="#worship">Worship times</a></li>
           <li><a href="#events">Events</a></li>
+          <li><a href="#news">News</a></li>
           <li><a href="#give">Give</a></li>
           <li><a href="#bible-studies">Bible studies</a></li>
           <li><a href="#ministries">Ministries</a></li>
@@ -63,52 +65,33 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <video id="hero-video" poster="./assets/hero-lake-poster.jpg" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1">
-        <source src="./assets/hero-lake.mp4" type="video/mp4">
-      </video>
-      <button type="button" id="hero-video-toggle" class="icon-button" aria-label="Play background video">
-        <svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg>
-        <svg class="icon icon-pause" aria-hidden="true" hidden><use href="#i-pause"/></svg>
-      </button>
-      <div class="wrap">
-        <h1 id="hero-title"><span>Growing in Faith,</span> <span>Grounded in Grace,</span> <span>Reaching Out in Love.</span></h1>
-        <p class="hero-when"><span>Saturdays at 10:30&nbsp;AM</span> <span>280&nbsp;Route&nbsp;59, Suffern</span></p>
-        <a class="button button-on-photo" href="#worship">Join us this Sabbath</a>
-        <button type="button" class="search-bar" data-open-search aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-          <span>Search</span>
-        </button>
-      </div>
-    </section>
-
-    <section id="worship" class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>Worship times</h2>
+    <!-- The top is a carousel with one slide. To add another, copy a .hero-slide: a photo or video, then a .wrap with an h2.
+         The arrows and rotation appear by themselves from the second slide on. -->
+    <section class="hero" aria-labelledby="hero-title" data-carousel>
+      <div class="track hero-track" data-track>
+        <div class="hero-slide">
+          <video id="hero-video" poster="./assets/hero-lake-poster.jpg" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1">
+            <source src="./assets/hero-lake.mp4" type="video/mp4">
+          </video>
+          <button type="button" id="hero-video-toggle" class="icon-button" aria-label="Play background video">
+            <svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg>
+            <svg class="icon icon-pause" aria-hidden="true" hidden><use href="#i-pause"/></svg>
+          </button>
+          <div class="wrap">
+            <h1 id="hero-title"><span>Growing in Faith,</span> <span>Grounded in Grace,</span> <span>Reaching Out in Love.</span></h1>
+            <p class="hero-when"><span>Saturdays at 10:30&nbsp;AM</span> <span>280&nbsp;Route&nbsp;59, Suffern</span></p>
+            <a class="button button-on-photo" href="#worship">Join us this Sabbath</a>
+            <button type="button" class="search-bar" data-open-search aria-haspopup="dialog">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <span>Search</span>
+            </button>
+          </div>
         </div>
-        <ul class="times">
-          <li id="time-bible" data-find="Worship times" data-icon="clock" data-keys="saturday sabado escuela sabatica"><span class="time tabular">10:30 AM</span><div><h3>Sabbath School</h3><p class="muted">Saturday · Bible study for all ages</p></div></li>
-          <li id="time-worship" data-find="Worship times" data-icon="clock" data-keys="when church service sermon saturday sabado culto adoracion horario"><span class="time tabular">11:45 AM</span><div><h3>Divine Worship</h3><p class="muted">Saturday · Sanctuary and bilingual praise</p></div></li>
-          <li id="time-youth" data-find="Worship times" data-emblem data-thumb="./assets/emblems/adventist-youth.webp" data-full="./assets/emblems/adventist-youth.webp" data-keys="ay teens young saturday jovenes ministries ministry"><span class="time tabular">3:00 PM</span><div><h3>Adventist Youth</h3><p class="muted">Saturday · Afternoon fellowship</p></div></li>
-          <li id="time-prayer" data-find="Worship times" data-icon="clock" data-keys="zoom online oracion miercoles"><span class="time tabular">7:30 PM</span><div><h3>Midweek Prayer</h3><p class="muted">Wednesday · On Zoom</p></div></li>
-        </ul>
       </div>
-    </section>
-
-    <section class="section section-alt" aria-labelledby="experience-title">
-      <div class="wrap">
-        <div class="section-head"><h2 id="experience-title">Experience Ramapo</h2></div>
-        <div class="photos">
-          <figure id="sabbath-worship" data-find="Church" data-thumb="./assets/thumbs/photo-bible.webp" data-full="./assets/photo-bible-800.webp" data-keys="visit first time church visita">
-            <img src="./assets/photo-bible-1344.webp" srcset="./assets/photo-bible-800.webp 800w, ./assets/photo-bible-1344.webp 1344w" sizes="(min-width: 700px) 50vw, 100vw" width="1344" height="756" loading="lazy" alt="Open Bible on a wooden table in window light">
-            <figcaption><h3>Sabbath worship</h3><p class="muted">Bible study and bilingual praise</p></figcaption>
-          </figure>
-          <figure id="health-outreach" data-find="Church" data-thumb="./assets/thumbs/photo-table.webp" data-full="./assets/photo-table-800.webp" data-keys="food wellness salud comida">
-            <img src="./assets/photo-table-1344.webp" srcset="./assets/photo-table-800.webp 800w, ./assets/photo-table-1344.webp 1344w" sizes="(min-width: 700px) 50vw, 100vw" width="1344" height="756" loading="lazy" alt="Fruit and greens laid out on a wooden table">
-            <figcaption><h3>Health and outreach</h3><p class="muted">Whole-person wellness and care</p></figcaption>
-          </figure>
-        </div>
+      <div class="carousel-controls" data-controls data-name="slides" hidden>
+        <button type="button" data-prev class="icon-button" aria-label="Previous slide"><svg class="icon is-flipped" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button type="button" data-toggle class="icon-button" aria-label="Pause rotating slides"><svg class="icon icon-play" aria-hidden="true" hidden><use href="#i-play"/></svg><svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <button type="button" data-next class="icon-button" aria-label="Next slide"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
       </div>
     </section>
 
@@ -126,7 +109,21 @@
       </div>
     </section>
 
-    <section id="events" class="section">
+    <section id="worship" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Worship times</h2>
+        </div>
+        <ul class="times">
+          <li id="time-bible" data-find="Worship times" data-icon="clock" data-keys="saturday sabado escuela sabatica"><span class="time tabular">10:30 AM</span><div><h3>Sabbath School</h3><p class="muted">Saturday · Bible study for all ages</p></div></li>
+          <li id="time-worship" data-find="Worship times" data-icon="clock" data-keys="when church service sermon saturday sabado culto adoracion horario"><span class="time tabular">11:45 AM</span><div><h3>Divine Worship</h3><p class="muted">Saturday · Sanctuary and bilingual praise</p></div></li>
+          <li id="time-youth" data-find="Worship times" data-emblem data-thumb="./assets/emblems/adventist-youth.webp" data-full="./assets/emblems/adventist-youth.webp" data-keys="ay teens young saturday jovenes ministries ministry"><span class="time tabular">3:00 PM</span><div><h3>Adventist Youth</h3><p class="muted">Saturday · Afternoon fellowship</p></div></li>
+          <li id="time-prayer" data-find="Worship times" data-icon="clock" data-keys="zoom online oracion miercoles"><span class="time tabular">7:30 PM</span><div><h3>Midweek Prayer</h3><p class="muted">Wednesday · On Zoom</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="events" class="section section-alt">
       <div class="wrap">
         <div class="section-head">
           <h2>Upcoming events</h2>
@@ -173,6 +170,64 @@
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- News loads itself: js/news.js reads the publishers' newest stories each time the page opens -->
+    <section id="news" class="section section-alt news" data-carousel aria-labelledby="news-title">
+      <div class="wrap">
+        <div class="news-head">
+          <div class="section-head">
+            <h2 id="news-title">Adventist news</h2>
+            <p id="news-status" class="muted" role="status">The latest from our division and our union.</p>
+          </div>
+          <div class="carousel-controls" data-controls data-name="stories" hidden>
+            <button type="button" data-prev class="icon-button" aria-label="Previous stories"><svg class="icon is-flipped" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            <button type="button" data-toggle class="icon-button" aria-label="Pause rotating stories"><svg class="icon icon-play" aria-hidden="true" hidden><use href="#i-play"/></svg><svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"/></svg></button>
+            <button type="button" data-next class="icon-button" aria-label="Next stories"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          </div>
+        </div>
+        <noscript><style>#news-track { display: none; }</style></noscript>
+        <ul id="news-track" class="track news-track" data-track>
+          <li aria-hidden="true"><span class="story-waiting"></span></li>
+          <li aria-hidden="true"><span class="story-waiting"></span></li>
+          <li aria-hidden="true"><span class="story-waiting"></span></li>
+          <li aria-hidden="true"><span class="story-waiting"></span></li>
+          <li aria-hidden="true"><span class="story-waiting"></span></li>
+          <li aria-hidden="true"><span class="story-waiting"></span></li>
+        </ul>
+        <template id="news-card">
+          <a class="story" target="_blank" rel="noopener noreferrer">
+            <img width="768" height="512" loading="lazy" referrerpolicy="no-referrer" alt="">
+            <span class="label tabular"><span data-source></span> · <span data-date></span></span>
+            <span class="story-title event-title" data-title></span>
+            <span class="story-summary muted" data-summary></span>
+            <span class="story-credit" data-credit></span>
+            <span class="text-link">Learn more <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></span>
+            <span class="visually-hidden">(opens in a new tab)</span>
+          </a>
+        </template>
+        <ul class="news-sources" aria-label="More news">
+          <li><a class="text-link" href="https://www.nadadventist.org/news" target="_blank" rel="noopener noreferrer">North American Division <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a></li>
+          <li><a class="text-link" href="https://atlanticuniongleaner.org/" target="_blank" rel="noopener noreferrer">Atlantic Union Gleaner <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a></li>
+          <li><a class="text-link" href="https://adventist.news/news" target="_blank" rel="noopener noreferrer">Adventist News Network, world church <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden">(opens in a new tab)</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="experience-title">
+      <div class="wrap">
+        <div class="section-head"><h2 id="experience-title">Experience Ramapo</h2></div>
+        <div class="photos">
+          <figure id="sabbath-worship" data-find="Church" data-thumb="./assets/thumbs/photo-bible.webp" data-full="./assets/photo-bible-800.webp" data-keys="visit first time church visita">
+            <img src="./assets/photo-bible-1344.webp" srcset="./assets/photo-bible-800.webp 800w, ./assets/photo-bible-1344.webp 1344w" sizes="(min-width: 700px) 50vw, 100vw" width="1344" height="756" loading="lazy" alt="Open Bible on a wooden table in window light">
+            <figcaption><h3>Sabbath worship</h3><p class="muted">Bible study and bilingual praise</p></figcaption>
+          </figure>
+          <figure id="health-outreach" data-find="Church" data-thumb="./assets/thumbs/photo-table.webp" data-full="./assets/photo-table-800.webp" data-keys="food wellness salud comida">
+            <img src="./assets/photo-table-1344.webp" srcset="./assets/photo-table-800.webp 800w, ./assets/photo-table-1344.webp 1344w" sizes="(min-width: 700px) 50vw, 100vw" width="1344" height="756" loading="lazy" alt="Fruit and greens laid out on a wooden table">
+            <figcaption><h3>Health and outreach</h3><p class="muted">Whole-person wellness and care</p></figcaption>
+          </figure>
         </div>
       </div>
     </section>
