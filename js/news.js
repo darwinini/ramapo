@@ -52,7 +52,10 @@
   };
 
   const readSource = async (source) => {
-    const query = '?per_page=12&_embed=wp:featuredmedia&_fields=title,excerpt,link,date_gmt,_links,_embedded';
+    const query = '?per_page=12&_embed=wp:featuredmedia&_fields=title,excerpt,link,date_gmt,_links,_embedded'
+      // The division's server caches its answer with permission for whichever site asked first. Naming our own
+      // site gives us our own copy; without it, another site asking first locks us out (seen 2026-12-13)
+      + '&for=' + encodeURIComponent(location.host);
     const answer = await fetch(source.site + '/wp-json/wp/v2/' + source.type + query, { signal: AbortSignal.timeout(10000) });
     if (!answer.ok) throw new Error(source.name + ' answered ' + answer.status);
     return (await answer.json())
