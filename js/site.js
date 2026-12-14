@@ -45,7 +45,7 @@
       const outside = e.target === dialog &&
         (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
       // A stray tap outside must not wipe a request someone is writing; Escape and the close button still work
-      const writing = [...dialog.querySelectorAll('textarea')].some((field) => field.value.trim());
+      const writing = [...dialog.querySelectorAll('textarea')].some((field) => !field.closest('[hidden]') && field.value.trim());
       if ((outside && !writing) || e.target.closest('[data-close]')) dialog.close();
     });
   });
@@ -116,11 +116,24 @@
       const busy = track.matches(':hover, :focus-within') || document.hidden || document.querySelector('dialog[open]') || root.hasAttribute('aria-busy');
       if (rotating && onScreen && !busy) move(1);
     }, 8000);
+    // One dot for each slide, so a phone showing one at a time still says how many there are
+    const dots = root.querySelector('[data-dots]');
+    if (dots) {
+      const mark = () => {
+        const step = track.children.length > 1 ? track.children[1].offsetLeft - track.children[0].offsetLeft : 1;
+        const current = Math.round(track.scrollLeft / step);
+        [...dots.children].forEach((dot, i) => dot.classList.toggle('is-current', i === current));
+      };
+      const draw = () => { dots.replaceChildren(...[...track.children].map(() => document.createElement('i'))); mark(); };
+      new MutationObserver(draw).observe(track, { childList: true });
+      track.addEventListener('scroll', mark, { passive: true });
+      draw();
+    }
     setRotating(rotating);
     controls.hidden = false;
   });
 
-  // Prayer request: a prototype form that sends nothing
+  // Prayer request: a form that hands the request to the visitor's own email
   const prayerDialog = byId('prayer-dialog');
   const prayerForm = byId('prayer-form');
   const prayerResult = byId('prayer-result');
@@ -132,11 +145,27 @@
     });
   });
   // A request is private: clear it on close so the next person on a shared phone cannot read it
-  prayerDialog.addEventListener('close', () => prayerForm.reset());
+  prayerDialog.addEventListener('close', () => {
+    prayerForm.reset();
+    prayerEmail.href = churchEmail;
+  });
+  // There is no server here, so the request is written into the visitor's own email, addressed to the church
+  const prayerEmail = byId('prayer-email');
+  const churchEmail = prayerEmail.href;
   prayerForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    const kind = prayerForm.elements.kind.value;
+    const name = byId('prayer-name').value.trim();
+    const body = byId('prayer-text').value.trim() + (name ? '\n\n' + name : '');
+    prayerEmail.href = churchEmail + '?subject=' + encodeURIComponent(kind) + '&body=' + encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
     prayerForm.hidden = true;
     prayerResult.hidden = false;
     prayerResult.focus();
+    prayerEmail.click();
+  });
+  byId('prayer-back').addEventListener('click', () => {
+    prayerForm.hidden = false;
+    prayerResult.hidden = true;
+    byId('prayer-text').focus();
   });
 })();

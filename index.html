@@ -9,11 +9,11 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=98980cac">
-  <link rel="stylesheet" href="./css/site.css?v=98980cac">
-  <script src="./js/site.js?v=98980cac" defer></script>
-  <script src="./js/news.js?v=98980cac" defer></script>
-  <script src="./js/search.js?v=98980cac" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=3ac360a3">
+  <link rel="stylesheet" href="./css/site.css?v=3ac360a3">
+  <script src="./js/site.js?v=3ac360a3" defer></script>
+  <script src="./js/news.js?v=3ac360a3" defer></script>
+  <script src="./js/search.js?v=3ac360a3" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -186,6 +186,7 @@
           </div>
           <div class="carousel-controls" data-controls data-name="stories" hidden>
             <button type="button" data-prev class="icon-button" aria-label="Previous stories"><svg class="icon is-flipped" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            <span class="dots" data-dots aria-hidden="true"></span>
             <button type="button" data-toggle class="icon-button" aria-label="Pause rotating stories"><svg class="icon icon-play" aria-hidden="true" hidden><use href="#i-play"/></svg><svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"/></svg></button>
             <button type="button" data-next class="icon-button" aria-label="Next stories"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           </div>
@@ -287,7 +288,7 @@
         <ul class="rows">
           <li id="prayer" data-find="Church" data-icon="heart" data-keys="pray oracion peticion help contact email">
             <h3>Prayer requests</h3>
-            <p class="muted">Share a need, healing request, or praise report. Our pastoral team and elders pray over every request by name.</p>
+            <p class="muted">Share a need, a healing request or a praise report with our pastoral team.</p>
             <button type="button" class="pill" data-open-prayer>Share a prayer request</button>
           </li>
           <li id="give" data-find="Church" data-icon="gift" data-keys="donate offering money diezmo ofrenda">
@@ -394,23 +395,43 @@
   </dialog>
 
   <dialog id="prayer-dialog" aria-labelledby="prayer-title">
-    <div class="dialog-head">
-      <h2 id="prayer-title">Share a prayer request</h2>
+    <div class="prayer-head section-deep lake">
+      <img class="lake-photo" src="./assets/hero-lake-poster.jpg" width="1280" height="720" loading="lazy" alt="">
+      <div class="prayer-words">
+        <h2 id="prayer-title">How can we pray for you?</h2>
+        <p>Share as much or as little as you like.</p>
+      </div>
       <button type="button" class="icon-button" data-close aria-label="Close prayer request"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <form id="prayer-form">
-      <p>Prototype preview: this form does not send yet. To reach us now, email <a class="inline-link" href="mailto:ramaposdachurch@gmail.com">ramaposdachurch@gmail.com</a>.</p>
+      <fieldset class="choices">
+        <legend>This is a</legend>
+        <label><input type="radio" name="kind" value="Prayer request" checked><span>Prayer request</span></label>
+        <label><input type="radio" name="kind" value="Healing request"><span>Healing request</span></label>
+        <label><input type="radio" name="kind" value="Praise report"><span>Praise report</span></label>
+      </fieldset>
+      <div class="field">
+        <label for="prayer-text">What would you like to share?</label>
+        <textarea id="prayer-text" rows="5" maxlength="1500" required></textarea>
+      </div>
       <div class="field">
         <label for="prayer-name">Your name (optional)</label>
-        <input id="prayer-name" type="text" autocomplete="name">
+        <input id="prayer-name" type="text" autocomplete="name" maxlength="80">
       </div>
-      <div class="field">
-        <label for="prayer-text">How can we pray for you?</label>
-        <textarea id="prayer-text" rows="4" required></textarea>
+      <div class="prayer-send">
+        <button type="submit" class="button">Continue in my email</button>
+        <p class="muted">This opens your email with your request written out, addressed to the church. Nothing is sent until you press Send.</p>
       </div>
-      <button type="submit" class="button">Send prayer request</button>
     </form>
-    <p id="prayer-result" tabindex="-1" hidden>This is a prototype, so your request was not sent. Please email <a class="inline-link" href="mailto:ramaposdachurch@gmail.com">ramaposdachurch@gmail.com</a>.</p>
+    <div id="prayer-result" tabindex="-1" hidden>
+      <h3>One more step</h3>
+      <p>Your request should now be open in your email. Press Send there and it will go to the church.</p>
+      <p>If nothing opened, write to <a class="inline-link" href="mailto:ramaposdachurch@gmail.com">ramaposdachurch@gmail.com</a>.</p>
+      <div class="prayer-again">
+        <a id="prayer-email" class="pill" href="mailto:ramaposdachurch@gmail.com">Open my email again</a>
+        <button type="button" id="prayer-back" class="pill">Back to my request</button>
+      </div>
+    </div>
   </dialog>
 </body>
 </html>

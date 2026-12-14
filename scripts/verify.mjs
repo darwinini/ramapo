@@ -153,6 +153,32 @@ try {
       document.getElementById('search-dialog').close();
       return found[0] >= 3 && found[1] >= 1;
     })()`));
+    check('the flyer correction shows on its own flyer only, a tap outside keeps a half-written prayer request, and the request reaches the email' + at, await page.run(`(async () => {
+      const flyer = document.getElementById('flyer-dialog');
+      const note = document.getElementById('flyer-note');
+      const prayer = document.getElementById('prayer-dialog');
+      const text = document.getElementById('prayer-text');
+      const tapOutside = () => prayer.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 1, clientY: 1 }));
+      const right = [...document.querySelectorAll('[data-flyer]')].every((link) => {
+        link.click();
+        const ok = note.hidden === !link.dataset.note && note.textContent === (link.dataset.note || '');
+        flyer.close();
+        return ok;
+      });
+      document.querySelector('[data-open-prayer]').click();
+      text.value = 'test';
+      tapOutside();
+      const kept = prayer.open;
+      const email = document.getElementById('prayer-email');
+      email.addEventListener('click', (e) => e.preventDefault(), { once: true });
+      document.getElementById('prayer-name').value = 'A & B';
+      document.getElementById('prayer-form').requestSubmit();
+      const written = email.href === 'mailto:ramaposdachurch@gmail.com?subject=Prayer%20request&body=test%0D%0A%0D%0AA%20%26%20B';
+      tapOutside();
+      const closed = !prayer.open;
+      await new Promise((done) => setTimeout(done, 200)); // the form clears just after it closes
+      return right && kept && written && closed && !text.value && !email.href.includes('?');
+    })()`));
     check('search finds prayer' + at, await page.run(`(() => {
       document.querySelector('[data-open-search]').click();
       const input = document.getElementById('search-input');
@@ -165,12 +191,13 @@ try {
       check('six good stories, every bad one refused' + at, await page.run("document.querySelectorAll('#news .story').length === 6 && !document.getElementById('news').textContent.includes('Bad ')"));
       check('stories link only to their publisher' + at, await page.run("[...document.querySelectorAll('#news .story')].every((a) => ['www.nadadventist.org', 'atlanticuniongleaner.org'].includes(new URL(a.href).hostname))"));
       check('publishers are asked under our own address' + at, page.asked.length === 2 && page.asked.every((name) => name === new URL(home).origin), page.asked.join(', '));
-      check('carousel: ' + (width < 700 ? 'one story' : 'three stories') + ' across, in one row, with rounded cards' + at, await page.run(`(() => {
+      check('carousel: ' + (width < 700 ? 'one story' : 'three stories') + ' across with no part of another, a dot for each, rounded cards' + at, await page.run(`(() => {
         const track = document.getElementById('news-track').getBoundingClientRect();
         const cards = [...document.querySelectorAll('#news .story')];
         const boxes = cards.map((card) => card.getBoundingClientRect());
         const inView = boxes.filter((box) => box.left >= track.left && box.right <= track.right + 1).length;
-        return inView === ${width < 700 ? 1 : 3} && boxes.every((box) => box.top === boxes[0].top) && parseFloat(getComputedStyle(cards[0]).borderRadius) >= 16;
+        const touched = boxes.filter((box) => box.right > track.left + 1 && box.left < track.right - 1).length;
+        return inView === ${width < 700 ? 1 : 3} && touched === inView && document.querySelectorAll('#news .dots i').length === 6 && boxes.every((box) => box.top === boxes[0].top) && parseFloat(getComputedStyle(cards[0]).borderRadius) >= 16;
       })()`));
       check('publisher text cannot run code' + at, await page.run("!window.hacked && !document.querySelector('#news [onerror]')"));
       const before = await page.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' }); document.getElementById('news-track').scrollLeft");
