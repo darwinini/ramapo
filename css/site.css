@@ -401,9 +401,10 @@ form { display: grid; gap: var(--space-4); }
 
 /* Prayer request: the lake above, the form below */
 #prayer-dialog { padding: 0; border-radius: var(--radius-card); }
-.prayer-head { padding: var(--space-5) var(--space-4) var(--space-4); }
+.prayer-head { padding: var(--space-4); }
 .prayer-words { position: relative; z-index: 1; display: grid; gap: var(--space-1); padding-right: var(--space-5); }
 .prayer-words h2 { font-size: var(--size-4); }
+#prayer-limit { font-size: var(--size-1); }
 .prayer-head .icon-button { position: absolute; z-index: 1; top: var(--space-2); right: var(--space-2); color: inherit; }
 #prayer-form, #prayer-result { padding: var(--space-4); }
 #prayer-result:not([hidden]), .prayer-send { display: grid; gap: var(--space-3); }

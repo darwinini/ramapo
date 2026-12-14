@@ -9,11 +9,11 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=3ac360a3">
-  <link rel="stylesheet" href="./css/site.css?v=3ac360a3">
-  <script src="./js/site.js?v=3ac360a3" defer></script>
-  <script src="./js/news.js?v=3ac360a3" defer></script>
-  <script src="./js/search.js?v=3ac360a3" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=48b98c72">
+  <link rel="stylesheet" href="./css/site.css?v=48b98c72">
+  <script src="./js/site.js?v=48b98c72" defer></script>
+  <script src="./js/news.js?v=48b98c72" defer></script>
+  <script src="./js/search.js?v=48b98c72" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -288,7 +288,7 @@
         <ul class="rows">
           <li id="prayer" data-find="Church" data-icon="heart" data-keys="pray oracion peticion help contact email">
             <h3>Prayer requests</h3>
-            <p class="muted">Share a need, a healing request or a praise report with our pastoral team.</p>
+            <p class="muted">Share a need, a healing request or a praise report with our church.</p>
             <button type="button" class="pill" data-open-prayer>Share a prayer request</button>
           </li>
           <li id="give" data-find="Church" data-icon="gift" data-keys="donate offering money diezmo ofrenda">
@@ -412,7 +412,8 @@
       </fieldset>
       <div class="field">
         <label for="prayer-text">What would you like to share?</label>
-        <textarea id="prayer-text" rows="5" maxlength="1500" required></textarea>
+        <p id="prayer-limit" class="muted">Up to 1,000 characters</p>
+        <textarea id="prayer-text" rows="4" maxlength="1000" aria-describedby="prayer-limit" required></textarea>
       </div>
       <div class="field">
         <label for="prayer-name">Your name (optional)</label>
@@ -425,8 +426,8 @@
     </form>
     <div id="prayer-result" tabindex="-1" hidden>
       <h3>One more step</h3>
-      <p>Your request should now be open in your email. Press Send there and it will go to the church.</p>
-      <p>If nothing opened, write to <a class="inline-link" href="mailto:ramaposdachurch@gmail.com">ramaposdachurch@gmail.com</a>.</p>
+      <p>Your request has not been sent yet. If your email opened, check that your whole message is there, then press Send.</p>
+      <p>If it did not open, go back, copy your request and write to us at <a class="inline-link" href="mailto:ramaposdachurch@gmail.com">ramaposdachurch@gmail.com</a>.</p>
       <div class="prayer-again">
         <a id="prayer-email" class="pill" href="mailto:ramaposdachurch@gmail.com">Open my email again</a>
         <button type="button" id="prayer-back" class="pill">Back to my request</button>

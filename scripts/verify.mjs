@@ -170,14 +170,16 @@ try {
       tapOutside();
       const kept = prayer.open;
       const email = document.getElementById('prayer-email');
-      email.addEventListener('click', (e) => e.preventDefault(), { once: true });
+      let opened = false;
+      email.addEventListener('click', (e) => { e.preventDefault(); opened = true; }, { once: true });
       document.getElementById('prayer-name').value = 'A & B';
       document.getElementById('prayer-form').requestSubmit();
       const written = email.href === 'mailto:ramaposdachurch@gmail.com?subject=Prayer%20request&body=test%0D%0A%0D%0AA%20%26%20B';
+      const cleared = new Promise((done) => prayer.addEventListener('close', done, { once: true }));
       tapOutside();
       const closed = !prayer.open;
-      await new Promise((done) => setTimeout(done, 200)); // the form clears just after it closes
-      return right && kept && written && closed && !text.value && !email.href.includes('?');
+      await cleared;
+      return right && kept && opened && written && closed && !text.value && !email.href.includes('?');
     })()`));
     check('search finds prayer' + at, await page.run(`(() => {
       document.querySelector('[data-open-search]').click();
