@@ -86,6 +86,7 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
   await new Promise((done) => { socket.onopen = done; });
   const waiting = new Map();
   const errors = [];
+  const asked = [];
   let count = 0;
   const send = (method, params = {}) => new Promise((done) => { waiting.set(++count, done); socket.send(JSON.stringify({ id: count, method, params })); });
   socket.onmessage = ({ data }) => {
@@ -95,6 +96,7 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
     if (message.method === 'Fetch.requestPaused') {
       const { requestId, request } = message.params;
       const url = new URL(request.url);
+      if (url.pathname.includes('/wp-json/')) asked.push(url.searchParams.get('for'));
       if (request.url.startsWith(home)) send('Fetch.continueRequest', { requestId });
       else if (offline) send('Fetch.failRequest', { requestId, errorReason: 'Failed' });
       else if (url.pathname === '/sample.webp') {
@@ -126,7 +128,7 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
   if (reduced) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.navigate', { url: home });
   await wait(1800);
-  return { run, errors, close: () => { socket.close(); return fetch('http://127.0.0.1:' + port + '/json/close/' + tab.id); } };
+  return { run, errors, asked, close: () => { socket.close(); return fetch('http://127.0.0.1:' + port + '/json/close/' + tab.id); } };
 };
 
 const tooLong = setTimeout(() => { console.log('FAIL  stopped after six minutes'); chrome.kill(); process.exit(1); }, 360000);
@@ -151,6 +153,7 @@ try {
     {
       check('six good stories, every bad one refused' + at, await page.run("document.querySelectorAll('#news .story').length === 6 && !document.getElementById('news').textContent.includes('Bad ')"));
       check('stories link only to their publisher' + at, await page.run("[...document.querySelectorAll('#news .story')].every((a) => ['www.nadadventist.org', 'atlanticuniongleaner.org'].includes(new URL(a.href).hostname))"));
+      check('publishers are asked under our own address' + at, page.asked.length === 2 && page.asked.every((name) => name === new URL(home).host), page.asked.join(', '));
       check('publisher text cannot run code' + at, await page.run("!window.hacked && !document.querySelector('#news [onerror]')"));
       const before = await page.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' }); document.getElementById('news-track').scrollLeft");
       await wait(9500);
