@@ -63,6 +63,7 @@
   --hero-wide: 44rem;
   --emblem: 9rem;
   --time-column: 8rem;
+  --story-text: 22rem; /* room held under a story photo while it loads; measured 2026-12-13 */
   --line-width: 1px;
   --focus-width: 3px;
   --mark: 2px;
@@ -74,3 +75,5 @@
   --duration: 200ms;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+@media (min-width: 700px) { :root { --story-text: 25.5rem; } }
+@media (min-width: 1100px) { :root { --story-text: 20rem; } }

@@ -8,7 +8,7 @@
   const preview = document.getElementById('search-preview');
   const status = document.getElementById('search-status');
   const wide = window.matchMedia('(min-width: 1100px)');
-  const GROUPS = ['Events', 'Worship times', 'Church', 'Ministries'];
+  const GROUPS = ['Events', 'Worship times', 'Church', 'Ministries', 'News'];
 
   // "Oración" finds "oracion", "Men’s" finds "mens"
   const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ'’]/g, '');
@@ -18,7 +18,9 @@
     return found ? found.textContent.trim() : '';
   };
 
-  const items = Array.from(document.querySelectorAll('[data-find]'), (el) => {
+  // Read each time search opens, because the news arrives after the page does
+  let items = [];
+  const readPage = () => Array.from(document.querySelectorAll('[data-find]'), (el) => {
     const title = text(el, '.event-title, .feature-title, h3, h2');
     const when = text(el, '.label, .time');
     const detail = text(el, '.muted, blockquote, p');
@@ -193,6 +195,7 @@
 
   const open = () => {
     input.value = '';
+    items = readPage();
     render();
     dialog.showModal();
     results.scrollTop = 0;
