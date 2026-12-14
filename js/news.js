@@ -14,7 +14,7 @@
   const lead = status.textContent;
   const apology = 'We could not load the latest stories just now. You can read them on each site:';
   status.textContent = 'Loading the latest stories…';
-  section.setAttribute('aria-busy', 'true');
+  section.toggleAttribute('data-loading', true);
 
   // Their text arrives as HTML. Read the words only, so nothing from another site can run here
   const plain = (html) => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
@@ -67,11 +67,12 @@
     const card = document.getElementById('news-card').content.cloneNode(true);
     const put = (part, words) => { card.querySelector('[data-' + part + ']').textContent = words; };
     const img = card.querySelector('img');
+    const credit = card.querySelector('[data-credit]');
     card.querySelector('a').href = story.link;
     // Read aloud as the headline, not the whole card
     card.querySelector('a').setAttribute('aria-label', story.title + '. Learn more (opens in a new tab)');
     // A photo that will not load leaves its quiet block, without a credit for a picture nobody can see
-    img.addEventListener('error', () => { slot.querySelector('[data-credit]').textContent = ''; });
+    img.addEventListener('error', () => { credit.textContent = ''; });
     img.src = story.photo.url;
     put('source', story.source);
     put('date', story.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }));
@@ -96,8 +97,9 @@
   const add = (stories) => {
     const kept = inUse() ? shown : [];
     const rest = shown.slice(kept.length).concat(stories).sort((a, b) => b.date - a.date);
-    shown = kept.concat(rest).slice(0, slots.length);
-    shown.forEach((story, i) => { if (i >= kept.length) fill(slots[i], story, i); });
+    const next = kept.concat(rest).slice(0, slots.length);
+    next.forEach((story, i) => { if (i >= kept.length) fill(slots[i], story, i); });
+    shown = next;
     if (stories.length) status.textContent = 'Loading more stories…';
     return stories;
   };
@@ -120,5 +122,5 @@
     console.error('News: could not be shown', error);
     section.classList.add('is-empty');
     status.textContent = apology;
-  }).finally(() => section.removeAttribute('aria-busy'));
+  }).finally(() => section.removeAttribute('data-loading'));
 })();
