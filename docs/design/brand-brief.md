@@ -20,30 +20,31 @@ Personality, 1–5: sincerity 5 · competence 3 · sophistication 2 · ruggednes
 | Blue | `#256898` | Kept, for actions only | Approved; sits beside the logo's `#2F557F`; white on it is 5.98:1 (B, C) |
 | Cream | Near-grey `#FAF9F6` | **Warmer** `#FBF7EF`, `#F3ECDF` | Approved as warm; today's reads as grey. Warm neutrals suit "sincere" (A) |
 | Gold labels | 3.79–4.06:1, fails | `#7E5C1E`, **5.20:1 or better** | Contrast drives legibility (A) |
-| Shape | Pills, 5 radii, shadows | One 8px radius; no card shadows | Soft, not bubbly; spacing does the grouping (A) |
+| Shape | Pills, 5 radii, shadows | 8px corners on controls and small pictures, 16px on cards and large pictures, outlined pills for secondary actions (Darwin Garcia, 2026-12-13); no card shadows | Soft, not bubbly; spacing does the grouping (A) |
 | Motion | Cards lift, zoom, fade in | Lake video and the news carousel only; 200ms colour changes | Calm; the two are never on screen together (B) |
 
 ## Layout rules
 - **One left edge** for everything, hero included: 20px margin on phones, 40px on tablets, 1120px column on desktop. Exception: the three club cards (section 9) are centred.
-- **One spacing scale:** 4, 8, 16, 24, 40, 64, 96. Each section has 64 above and below on phones, 96 on desktop.
-- **One button:** solid blue, 48px tall, 8px corners; white on the lake. Every other action is a text link with a 44px target.
+- **One spacing scale:** 4, 8, 16, 24, 40, 64, 96. Each section has 40 above and below on phones, 64 on desktop (tightened 2026-12-13; Darwin Garcia found the gaps too large).
+- **One button:** solid blue, 48px tall, 8px corners; white on the lake. Every other action is an outlined blue pill, 44px tall, that fills on hover (Darwin Garcia, 2026-12-13); the email address stays a plain link.
 - **Six type sizes, two weights.** Sentence case; no spaced-out capitals.
-- **Boxes only for dialogs and form fields.** Lists use a single hairline between rows. Exception: the three club cards (section 9).
+- **Boxes only for dialogs and form fields.** Lists use a single hairline between rows. Exceptions, each asked for by Darwin Garcia: the club cards, the news cards and the Bible study cards.
 
 ## Section by section
 Order set by Darwin Garcia, 2026-12-13: lake, welcome letter, worship times, events, news, then the rest.
 
-1. **Top strip:** removed. Address moves to the hero and the footer; prayer to the menu. Facebook and Instagram return to the footer once we have the church's real page addresses.
+1. **Top strip:** removed. Address moves to the hero and the footer; prayer to the menu. Facebook and Instagram are in the footer (addresses from Darwin Garcia, 2026-12-13).
 2. **Header:** logo and menu, one hairline. Desktop keeps the full menu.
-3. **Lake:** left-aligned, one button, and a search bar that opens a picture search of the page. Pause button moves to the top right, clear of the worship times. Built as a carousel with one slide, ready for more; arrows and rotation appear from the second slide.
-4. **Pastor's letter:** kept word for word, without a portrait, white on deep blue with a gold accent.
+3. **Lake:** left-aligned, one button, and a search bar that opens a picture search of the page. The blue over the lake is kept as light as the words allow (measured on the video: 4.5:1 for small words, 3:1 for the heading). Pause button moves to the top right, clear of the worship times. Built as a carousel with one slide, ready for more; arrows and rotation appear from the second slide.
+4. **Pastor's letter:** kept word for word, without a portrait, white on deep blue with a gold accent. On desktop the heading sits left and the words right, on the same columns as Events, so no half of the band is empty by accident; About does the same.
 5. **Worship times:** a plain list on cream, not a floating card.
 6. **Events:** no filter bar; six picture rows do not need one, which also ends the empty "Ministries" result. The whole row opens the flyer. The men's flyer shows whole, unframed, its label below it. The December 12 event goes.
-   **Adventist news**, directly below: a carousel of six stories with photos, three at a time (one on a phone), requested by Darwin Garcia 2026-12-13. It reads the North American Division and the Atlantic Union Gleaner live, so nobody updates it by hand, and every story links to its publisher. Photos load from the publisher and are never copied here. Darwin Garcia chose on 2026-12-13 to publish with photos before asking the two publishers; if either objects, its entry in `SOURCES` comes out of `js/news.js`. Also, stories with agency photos are skipped. Adventist News Network is a link only, because its site refuses automated reading (checked 2026-12-13). It moves on every 8 seconds, stops on hover, focus, swipe or the pause button, and starts paused under reduced motion.
+   **Adventist news**, directly below, on its own cream band so it reads apart from Events, as sand cards with softly rounded corners (no shadows, no summary text): a carousel of six stories with photos, three at a time (one whole card on a phone, with arrows and a dot for each story below it), requested by Darwin Garcia 2026-12-13. It reads the North American Division and the Atlantic Union Gleaner live, so nobody updates it by hand, and every story links to its publisher. Photos load from the publisher and are never copied here. Darwin Garcia chose on 2026-12-13 to publish with photos before asking the two publishers; if either objects, its entry in `SOURCES` comes out of `js/news.js`. Also, stories with agency photos are skipped. Adventist News Network is a link only, because its site refuses automated reading (checked 2026-12-13). It moves on every 8 seconds, stops on hover, focus, swipe or the pause button, and starts paused under reduced motion.
 7. **Photos:** two large ones instead of four small cards.
-8. **Prayer, giving, Bible studies:** three plain rows, not three cards.
+8. **Prayer and giving:** two plain rows, not cards. The prayer button opens a form under a strip of the lake (Darwin Garcia, 2026-12-13). With no server yet, it writes the request into the visitor's own email to the church; the final site should send it directly, and because requests can hold health details its tier and overlays must be decided again. The line saying the elders pray over every request by name was taken out until the church confirms it.
 9. **Ministries:** Adventurers, Pathfinders and Adventist Youth lead in three centred cards with the world church's own emblems in full colour, logo on top; the other six follow as a list with plain line icons, no tiles. "Twelve" is removed.
-10. **About and footer:** the lake photo again under deep blue, then a flat blue footer.
+   **Explore the Bible** (after the photos, on deep blue): four cream picture cards for Amazing Facts, It Is Written, Ellen G. White and the 28 Fundamental Beliefs, plus A Picture of God as a pill, requested by Darwin Garcia 2026-12-13. Pictures from Wikimedia Commons, all free to use: "Reading in Atlanta" by Tamarcus Brown (CC0), "Bible study at a table" by WELSTech Podcast (CC0), "When the sunrise the light is magic" by Olivier Russo (CC0), and "Ellen G. White (1865)-2" (public domain); each is at commons.wikimedia.org/wiki/File: followed by its title, licences checked 2026-12-13. The people in the first two are not members of this church, so no caption may suggest it.
+10. **About and footer:** the lake photo again under deep blue, then a flat blue footer with Facebook and Instagram.
 
 **Revised 2026-12-13:** Darwin Garcia found the first version plain, and approved the emblems, flyer pictures, blue letter, second lake photo and larger times. The club emblems belong to the worldwide Seventh-day Adventist Church and are shown, unaltered, for Ramapo's own clubs.
 

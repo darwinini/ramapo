@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
+import { stamped } from './stamp.mjs';
 
 const root = resolve(process.argv[2] || join(import.meta.dirname, '..'));
 const chromePath = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -34,8 +35,10 @@ const files = [
 ];
 // Git's own list, because GitHub Pages cares about capital letters and a Mac does not
 const inGit = new Set(spawnSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8' }).stdout.split('\n'));
-const missing = files.filter((file) => !inGit.has(file));
+const missing = files.map((file) => file.split('?')[0]).filter((file) => !inGit.has(file));
 check('every local file is in git', files.length > 0 && !missing.length, missing.join(', '));
+check('styles and scripts carry their current version', stamped(root) === html
+  && [...html.matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
 const unsafe = [...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
@@ -142,6 +145,42 @@ try {
     const page = await openPage(port, width);
     const at = ' at ' + width;
     check('no sideways scroll' + at, await page.run('document.documentElement.scrollWidth <= innerWidth'));
+    check('search finds the Bible studies' + at, await page.run(`(() => {
+      document.querySelector('[data-open-search]').click();
+      const input = document.getElementById('search-input');
+      const count = (words) => { input.value = words; input.dispatchEvent(new Event('input', { bubbles: true })); return document.querySelectorAll('#search-results .result').length; };
+      const found = [count('bible studies'), count('picture of god')];
+      document.getElementById('search-dialog').close();
+      return found[0] >= 3 && found[1] >= 1;
+    })()`));
+    check('the flyer correction shows on its own flyer only, a tap outside keeps a half-written prayer request, and the request reaches the email' + at, await page.run(`(async () => {
+      const flyer = document.getElementById('flyer-dialog');
+      const note = document.getElementById('flyer-note');
+      const prayer = document.getElementById('prayer-dialog');
+      const text = document.getElementById('prayer-text');
+      const tapOutside = () => prayer.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 1, clientY: 1 }));
+      const right = [...document.querySelectorAll('[data-flyer]')].every((link) => {
+        link.click();
+        const ok = note.hidden === !link.dataset.note && note.textContent === (link.dataset.note || '');
+        flyer.close();
+        return ok;
+      });
+      document.querySelector('[data-open-prayer]').click();
+      text.value = 'test';
+      tapOutside();
+      const kept = prayer.open;
+      const email = document.getElementById('prayer-email');
+      let opened = false;
+      email.addEventListener('click', (e) => { e.preventDefault(); opened = true; }, { once: true });
+      document.getElementById('prayer-name').value = 'A & B';
+      document.getElementById('prayer-form').requestSubmit();
+      const written = email.href === 'mailto:ramaposdachurch@gmail.com?subject=Prayer%20request&body=test%0D%0A%0D%0AA%20%26%20B';
+      const cleared = new Promise((done) => prayer.addEventListener('close', done, { once: true }));
+      tapOutside();
+      const closed = !prayer.open;
+      await cleared;
+      return right && kept && opened && written && closed && !text.value && !email.href.includes('?');
+    })()`));
     check('search finds prayer' + at, await page.run(`(() => {
       document.querySelector('[data-open-search]').click();
       const input = document.getElementById('search-input');
@@ -153,7 +192,15 @@ try {
     {
       check('six good stories, every bad one refused' + at, await page.run("document.querySelectorAll('#news .story').length === 6 && !document.getElementById('news').textContent.includes('Bad ')"));
       check('stories link only to their publisher' + at, await page.run("[...document.querySelectorAll('#news .story')].every((a) => ['www.nadadventist.org', 'atlanticuniongleaner.org'].includes(new URL(a.href).hostname))"));
-      check('publishers are asked under our own address' + at, page.asked.length === 2 && page.asked.every((name) => name === new URL(home).host), page.asked.join(', '));
+      check('publishers are asked under our own address' + at, page.asked.length === 2 && page.asked.every((name) => name === new URL(home).origin), page.asked.join(', '));
+      check('carousel: ' + (width < 700 ? 'one story' : 'three stories') + ' across with no part of another, a dot for each, rounded cards' + at, await page.run(`(() => {
+        const track = document.getElementById('news-track').getBoundingClientRect();
+        const cards = [...document.querySelectorAll('#news .story')];
+        const boxes = cards.map((card) => card.getBoundingClientRect());
+        const inView = boxes.filter((box) => box.left >= track.left && box.right <= track.right + 1).length;
+        const touched = boxes.filter((box) => box.right > track.left + 1 && box.left < track.right - 1).length;
+        return inView === ${width < 700 ? 1 : 3} && touched === inView && document.querySelectorAll('#news .dots i').length === 6 && boxes.every((box) => box.top === boxes[0].top) && parseFloat(getComputedStyle(cards[0]).borderRadius) >= 16;
+      })()`));
       check('publisher text cannot run code' + at, await page.run("!window.hacked && !document.querySelector('#news [onerror]')"));
       const before = await page.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' }); document.getElementById('news-track').scrollLeft");
       await wait(9500);
