@@ -9,11 +9,11 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=a47fa66e">
-  <link rel="stylesheet" href="./css/site.css?v=a47fa66e">
-  <script src="./js/site.js?v=a47fa66e" defer></script>
-  <script src="./js/news.js?v=a47fa66e" defer></script>
-  <script src="./js/search.js?v=a47fa66e" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=2a776cba">
+  <link rel="stylesheet" href="./css/site.css?v=2a776cba">
+  <script src="./js/site.js?v=2a776cba" defer></script>
+  <script src="./js/news.js?v=2a776cba" defer></script>
+  <script src="./js/search.js?v=2a776cba" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -101,13 +101,20 @@
     <section id="pastor" class="section section-deep split" data-find="Church" data-icon="letter" data-keys="michel-ange ducheine pastor leader welcome letter bienvenida">
       <div class="wrap">
         <div class="section-head"><h2>Welcome to our church family</h2></div>
-        <figure class="letter">
-          <blockquote>“Whether you are exploring faith for the first time or have been walking with Jesus for years, we invite you to join us in growing together. More than just a church, we strive to be a family where you are seen, valued, and loved.”</blockquote>
-          <figcaption>
-            <h3>Pastor Michel-Ange Ducheine, MDiv</h3>
-            <p class="muted">Doctor of Theology Candidate · Biblical Scholar &amp; 3ABN Speaker · Greater New York Conference</p>
-          </figcaption>
-        </figure>
+        <div>
+          <figure class="letter">
+            <blockquote>“Whether you are exploring faith for the first time or have been walking with Jesus for years, we invite you to join us in growing together. More than just a church, we strive to be a family where you are seen, valued, and loved.”</blockquote>
+            <figcaption>
+              <h3>Pastor Michel-Ange Ducheine, MDiv</h3>
+              <p class="muted">Doctor of Theology Candidate · Biblical Scholar &amp; 3ABN Speaker · Greater New York Conference</p>
+            </figcaption>
+          </figure>
+          <details id="about" class="more" data-find="Church" data-icon="globe" data-keys="about us story adventist nosotros">
+            <summary><h3>More than a building, bigger than our local congregation</h3><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <p>We are a warm, multicultural, Spirit-led family in Rockland County, promoting hope and wellness through Jesus Christ in Suffern.</p>
+            <p>We are part of a 22-million-member global Seventh-day Adventist family, serving across 212 countries for more than 160 years through education, healthcare, and ADRA humanitarian relief.</p>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -132,12 +139,12 @@
           <p class="muted">Choose an event to see its flyer.</p>
         </div>
         <div class="events">
-          <a class="feature" href="./assets/flyers/mens-ministry-dec-19.webp" data-find="Events" data-thumb="./assets/thumbs/mens-ministry-dec-19.webp" data-keys="men hombres" data-flyer="Men’s Ministry Sabbath">
-            <img src="./assets/flyers/mens-ministry-dec-19-800.webp" width="800" height="1036" loading="lazy" alt="">
+          <a class="feature" href="./assets/flyers/christmas-carol-dec-26.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-carol-dec-26.webp" data-keys="navidad music singing carols" data-flyer="Christmas Carol Service">
+            <img src="./assets/flyers/christmas-carol-dec-26-800.webp" width="800" height="1132" loading="lazy" alt="">
             <span class="feature-text">
-              <span class="label tabular">Saturday, Dec 19 · 11:45 AM</span>
-              <span class="feature-title">Men’s Ministry Sabbath: The Unconditional Love of the Creator</span>
-              <span class="muted">A gathering of men, a purpose for life (Jeremiah 31:3). Men of all ages welcome.</span>
+              <span class="label tabular">Saturday, Dec 26 · 3:00 PM</span>
+              <span class="feature-title">Christmas Carol Service</span>
+              <span class="muted">Held off-site at The Sentinel of Rockland, 200 Rella Blvd, Montebello, with the Ramapo music groups.</span>
             </span>
           </a>
           <ul class="event-list">
@@ -146,19 +153,9 @@
               <span class="event-text"><span class="label tabular">Every Wed</span><span class="event-title">Wednesday Prayer Meeting</span><span class="muted tabular">7:30–8:15 PM · Zoom ID: 891&nbsp;4271&nbsp;8899</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
-            <li><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-calendar-2026.webp" data-keys="navidad december schedule" data-flyer="Christmas Events Calendar" data-note="Please note: the Christmas Social on December 19 starts at 5:00&nbsp;PM, not 5:30&nbsp;PM as printed.">
+            <li><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-calendar-2026.webp" data-keys="navidad december schedule" data-flyer="Christmas Events Calendar">
               <img src="./assets/thumbs/christmas-calendar-2026.webp" width="176" height="176" loading="lazy" alt="">
-              <span class="event-text"><span class="label tabular">Dec 5–31</span><span class="event-title">Christmas Events Calendar</span><span class="muted">Caroling, business meeting, and year-end prayer. Christmas Social starts at 5:00&nbsp;PM.</span></span>
-              <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-            </a></li>
-            <li><a class="event" href="./assets/flyers/christmas-social-dec-19.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-social-dec-19.webp" data-keys="navidad party games" data-flyer="Christmas Social Night">
-              <img src="./assets/thumbs/christmas-social-dec-19.webp" width="176" height="176" loading="lazy" alt="">
-              <span class="event-text"><span class="label tabular">Dec 19</span><span class="event-title">Christmas Social Night</span><span class="muted tabular">5:00–9:00 PM · Games, pizza, and hot cocoa</span></span>
-              <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-            </a></li>
-            <li><a class="event" href="./assets/flyers/christmas-carol-dec-26.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-carol-dec-26.webp" data-keys="navidad music singing carols" data-flyer="Christmas Carol Service">
-              <img src="./assets/thumbs/christmas-carol-dec-26.webp" width="176" height="176" loading="lazy" alt="">
-              <span class="event-text"><span class="label tabular">Dec 26</span><span class="event-title">Christmas Carol Service</span><span class="muted tabular">3:00 PM · The Sentinel of Rockland, Montebello</span></span>
+              <span class="event-text"><span class="label tabular">Dec 5–31</span><span class="event-title">Christmas Events Calendar</span><span class="muted">Caroling, business meeting, and year-end prayer.</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
             <li><a class="event" href="./assets/flyers/fasting-prayer-2027.webp" data-find="Events" data-thumb="./assets/thumbs/fasting-prayer-2027.webp" data-keys="january enero ayuno oracion new year" data-flyer="Prayer &amp; Fasting Sabbath">
@@ -337,16 +334,6 @@
       </div>
     </section>
 
-    <section id="about" class="section section-deep about lake split" data-find="Church" data-icon="globe" data-keys="about us story adventist nosotros">
-      <img class="lake-photo" src="./assets/hero-lake-poster.jpg" width="1280" height="720" loading="lazy" alt="">
-      <div class="wrap">
-        <div class="section-head"><h2>More than a building, bigger than our local congregation</h2></div>
-        <div>
-          <p>We are a warm, multicultural, Spirit-led family in Rockland County, promoting hope and wellness through Jesus Christ in Suffern.</p>
-          <p>We are part of a 22-million-member global Seventh-day Adventist family, serving across 212 countries for more than 160 years through education, healthcare, and ADRA humanitarian relief.</p>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer section-deep">

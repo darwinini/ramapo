@@ -38,6 +38,13 @@
     }
   });
 
+  // "About" folds away under the welcome letter; the menu, search and shared links open it
+  const about = byId('about');
+  const openAbout = () => { if (location.hash === '#about') about.open = true; };
+  window.addEventListener('hashchange', openAbout);
+  document.querySelectorAll('a[href="#about"]').forEach((link) => link.addEventListener('click', () => { about.open = true; }));
+  openAbout();
+
   // Dialogs: the browser holds focus inside, closes on Escape and returns focus
   document.querySelectorAll('dialog').forEach((dialog) => {
     dialog.addEventListener('click', (e) => {
