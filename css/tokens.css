@@ -3,7 +3,7 @@
   /* Colour; ratios are WCAG contrast, worst case across cream and sand */
   --ground: #FBF7EF;        /* warm cream */
   --ground-alt: #F3ECDF;    /* sand, alternate sections */
-  --ground-deep: #163B59;   /* letter, about, footer */
+  --ground-deep: #163B59;   /* letter, Bible studies, footer */
   --text: #151E27;          /* 14.34 */
   --text-muted: #424F5C;    /* 7.14 on sand */
   --text-on-deep: #FFFFFF;  /* 11.64 on deep */
