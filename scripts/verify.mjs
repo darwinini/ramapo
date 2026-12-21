@@ -83,7 +83,7 @@ const madeUpStories = (site, photos, few) => {
   ];
 };
 
-const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false } = {}) => {
+const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false } = {}) => {
   const tab = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
   const socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((done) => { socket.onopen = done; });
@@ -106,15 +106,18 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
         send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'image/webp' }], body: readFileSync(join(root, 'assets/photo-table-800.webp')).toString('base64') });
       } else if (!url.pathname.includes('/wp-json/')) send('Fetch.failRequest', { requestId, errorReason: 'Failed' });
       else if ((oneDown || single) && url.hostname !== 'www.nadadventist.org') {
-        send('Fetch.fulfillRequest', { requestId, responseCode: 503, responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }] });
+        setTimeout(() => send('Fetch.fulfillRequest', { requestId, responseCode: 503, responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }] }), slow ? 6000 : 0);
       }
       else {
         const photos = url.hostname === 'www.nadadventist.org' ? 'https://assets.adventistconnect.org' : url.origin;
-        send('Fetch.fulfillRequest', {
+        // The slow publisher answers late, with the newer stories
+        const late = slow && url.hostname !== 'www.nadadventist.org';
+        const body = JSON.stringify(madeUpStories(url.origin, photos, single));
+        setTimeout(() => send('Fetch.fulfillRequest', {
           requestId, responseCode: 200,
           responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }, { name: 'content-type', value: 'application/json' }],
-          body: Buffer.from(JSON.stringify(madeUpStories(url.origin, photos, single))).toString('base64'),
-        });
+          body: Buffer.from(late ? body.replaceAll('2026-01-09', '2026-02-09') : body).toString('base64'),
+        }), late ? 6000 : 0);
       }
     }
   };
@@ -233,6 +236,26 @@ try {
     await wait(9000);
     check('news stays still under reduced motion', await calm.run("document.getElementById('news-track').scrollLeft") === 0);
     await calm.close();
+    for (const looking of [true, false]) {
+      const slow = await openPage(port, 1280, { slow: true });
+      const order = () => slow.run("[...document.querySelectorAll('#news .story [data-source]')].map((name) => name.textContent[0]).join('')");
+      const where = looking ? ' while being looked at' : ' while out of view';
+      const first = await order();
+      check('one publisher slow: the other is shown at once' + where, first === 'NNN', first);
+      if (looking) await slow.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' })");
+      await wait(6000);
+      const last = await order();
+      check('one publisher slow: ' + (looking ? 'cards in view stay put' : 'newest first') + where, last === (looking ? 'NNNAAA' : 'AAANNN'), last);
+      check('one publisher slow: the page settles' + where, await slow.run("!document.getElementById('news').hasAttribute('data-loading') && document.getElementById('news-status').textContent.startsWith('The latest from our')"));
+      check('one publisher slow: no script errors' + where, !slow.errors.length, slow.errors.join(' | '));
+      await slow.close();
+    }
+    const late = await openPage(port, 1280, { slow: true, oneDown: true });
+    check('one publisher fails late: the other is already shown', await late.run("document.querySelectorAll('#news .story').length === 3 && document.querySelectorAll('#news .story-waiting').length === 3"));
+    await wait(6000);
+    check('one publisher fails late: stories stay, empty cards go, and the page says so', await late.run("document.querySelectorAll('#news .story').length === 3 && !document.querySelector('#news .story-waiting') && document.getElementById('news-status').textContent.includes('could not load stories from the Atlantic Union Gleaner')"));
+    check('one publisher fails late: no script errors', !late.errors.length, late.errors.join(' | '));
+    await late.close();
     const partial = await openPage(port, 1280, { oneDown: true });
     check('one publisher down: three stories, no arrows, and the page says so', await partial.run("document.querySelectorAll('#news .story').length === 3 && getComputedStyle(document.querySelector('#news [data-controls]')).display === 'none' && document.getElementById('news-status').textContent.includes('could not load stories from the Atlantic Union Gleaner')"));
     check('one publisher down: no script errors', !partial.errors.length, partial.errors.join(' | '));

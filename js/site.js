@@ -113,7 +113,7 @@
     track.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) setRotating(false); }, { passive: true });
     new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; }, { threshold: 0.5 }).observe(track);
     setInterval(() => {
-      const busy = track.matches(':hover, :focus-within') || document.hidden || document.querySelector('dialog[open]') || root.hasAttribute('aria-busy');
+      const busy = track.matches(':hover, :focus-within') || document.hidden || document.querySelector('dialog[open]') || root.hasAttribute('data-loading');
       if (rotating && onScreen && !busy) move(1);
     }, 8000);
     // One dot for each slide, so a phone showing one at a time still says how many there are

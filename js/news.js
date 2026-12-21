@@ -14,7 +14,7 @@
   const lead = status.textContent;
   const apology = 'We could not load the latest stories just now. You can read them on each site:';
   status.textContent = 'Loading the latest stories…';
-  section.setAttribute('aria-busy', 'true');
+  section.toggleAttribute('data-loading', true);
 
   // Their text arrives as HTML. Read the words only, so nothing from another site can run here
   const plain = (html) => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
@@ -67,11 +67,12 @@
     const card = document.getElementById('news-card').content.cloneNode(true);
     const put = (part, words) => { card.querySelector('[data-' + part + ']').textContent = words; };
     const img = card.querySelector('img');
+    const credit = card.querySelector('[data-credit]');
     card.querySelector('a').href = story.link;
     // Read aloud as the headline, not the whole card
     card.querySelector('a').setAttribute('aria-label', story.title + '. Learn more (opens in a new tab)');
     // A photo that will not load leaves its quiet block, without a credit for a picture nobody can see
-    img.addEventListener('error', () => { slot.querySelector('[data-credit]').textContent = ''; });
+    img.addEventListener('error', () => { credit.textContent = ''; });
     img.src = story.photo.url;
     put('source', story.source);
     put('date', story.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }));
@@ -86,25 +87,40 @@
     slot.replaceChildren(card);
   };
 
-  Promise.allSettled(SOURCES.map(readSource)).then((answers) => {
+  // Each publisher's stories go up as soon as they arrive, so a slow one does not hold back the other.
+  // Newest first, except that cards someone may be looking at stay where they are and later ones join after them
+  const inUse = () => {
+    const box = track.getBoundingClientRect();
+    return (box.top < window.innerHeight && box.bottom > 0) || track.contains(document.activeElement) || !!document.querySelector('dialog[open]');
+  };
+  let shown = [];
+  const add = (stories) => {
+    const kept = inUse() ? shown : [];
+    const rest = shown.slice(kept.length).concat(stories).sort((a, b) => b.date - a.date);
+    const next = kept.concat(rest).slice(0, slots.length);
+    next.forEach((story, i) => { if (i >= kept.length) fill(slots[i], story, i); });
+    shown = next;
+    if (stories.length) status.textContent = 'Loading more stories…';
+    return stories;
+  };
+
+  Promise.allSettled(SOURCES.map((source) => readSource(source).then(add))).then((answers) => {
     const missing = SOURCES.filter((source, i) => {
       if (answers[i].status === 'rejected') console.warn('News: could not read ' + source.name, answers[i].reason);
       return !(answers[i].value || []).length;
     });
-    const stories = answers.flatMap((a) => a.value || []).sort((a, b) => b.date - a.date);
-    stories.slice(0, slots.length).forEach((story, i) => fill(slots[i], story, i));
-    slots.slice(stories.length).forEach((slot) => slot.remove());
+    slots.slice(shown.length).forEach((slot) => slot.remove());
     // Arrows only where there is something to turn: three stories fit a wide screen, one fits a phone
-    section.classList.toggle('is-few', stories.length <= 3);
-    section.classList.toggle('is-single', stories.length === 1);
+    section.classList.toggle('is-few', shown.length <= 3);
+    section.classList.toggle('is-single', shown.length === 1);
     // Nothing could be read: say so, keep the links to each publisher, drop the empty carousel
-    section.classList.toggle('is-empty', !stories.length);
-    if (!stories.length) status.textContent = apology;
-    else if (missing.length) status.textContent = 'The latest from the ' + stories[0].source + '. We could not load stories from the ' + missing[0].name + ' just now.';
+    section.classList.toggle('is-empty', !shown.length);
+    if (!shown.length) status.textContent = apology;
+    else if (missing.length) status.textContent = 'The latest from the ' + shown[0].source + '. We could not load stories from the ' + missing[0].name + ' just now.';
     else status.textContent = lead;
   }).catch((error) => {
     console.error('News: could not be shown', error);
     section.classList.add('is-empty');
     status.textContent = apology;
-  }).finally(() => section.removeAttribute('aria-busy'));
+  }).finally(() => section.removeAttribute('data-loading'));
 })();
