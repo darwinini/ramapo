@@ -254,11 +254,10 @@ main:focus, #prayer-result:focus { outline: none; }
 }
 .letter figcaption h3 { color: var(--label-on-deep); }
 .letter figcaption { display: grid; gap: var(--space-1); }
-.more { margin-top: var(--space-5); border-block: 1px solid currentColor; }
-.more summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); cursor: pointer; list-style: none; }
+.more { margin-top: var(--space-5); border-block: var(--line-width) solid currentColor; }
+.more summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); min-height: var(--target); cursor: pointer; list-style: none; transition: color var(--duration) var(--ease); }
 .more summary::-webkit-details-marker { display: none; }
 .more summary:hover { color: var(--label-on-deep); }
-.more summary .icon { flex: none; }
 .more[open] summary .icon { transform: rotate(90deg); }
 .more p { padding-bottom: var(--space-3); }
 
@@ -479,7 +478,8 @@ mark { background: none; color: inherit; text-decoration: underline; text-decora
 .search-empty { display: grid; gap: var(--space-2); padding-block: var(--space-3); }
 #search-preview { display: none; }
 [data-find]:not([data-flyer], section):target :is(h2, h3), section[data-find]:target h2 { text-decoration: underline; text-decoration-color: var(--label); text-decoration-thickness: var(--mark); text-underline-offset: var(--space-1); }
-li[data-find], figure[data-find] { scroll-margin-top: calc(var(--header) + var(--space-4)); }
+.section-deep .more[data-find]:target h3 { text-decoration-color: var(--label-on-deep); }
+li[data-find], figure[data-find], details[data-find] { scroll-margin-top: calc(var(--header) + var(--space-4)); }
 
 /* Tablet */
 @media (min-width: 700px) {
