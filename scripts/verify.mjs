@@ -197,6 +197,8 @@ try {
       const real = link.getAttribute('href');
       const settle = () => new Promise((done) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', done, { once: true }); });
       // A fresh address, so the picture is not already in the browser's memory
+      // The announcement needs the region on the page before its words change
+      const present = getComputedStyle(loading).display !== 'none' && !loading.hidden && loading.getAttribute('role') === 'status';
       link.setAttribute('href', real + '?fresh=' + Math.random());
       link.click();
       const said = loading.textContent === 'Loading the flyer…' && loading.offsetHeight > 0;
@@ -209,7 +211,7 @@ try {
       const failed = !loading.textContent && !error.hidden && image.hidden;
       dialog.close();
       link.setAttribute('href', real);
-      return said && shown && failed;
+      return present && said && shown && failed;
     })()`));
     check('the About menu link opens the fold, without an underline on its heading' + at, await page.run(`(() => {
       const about = document.getElementById('about');

@@ -390,8 +390,9 @@ dialog::backdrop { background: var(--backdrop); }
 }
 .dialog-head h2 { padding-top: var(--space-2); font-size: var(--size-3); }
 .dialog-head .icon-button { margin-right: calc(-1 * var(--space-2)); }
-.flyer-loading { padding-block: var(--space-5); text-align: center; }
-.flyer-loading:empty { display: none; }
+/* Stays in the page while empty, so screen readers announce the words when they appear */
+.flyer-loading { margin: 0; text-align: center; }
+.flyer-loading:not(:empty) { padding-block: var(--space-5); }
 .flyer-note { margin-bottom: var(--space-3); font-weight: var(--weight-strong); }
 #flyer-full { margin-top: var(--space-3); }
 #flyer-image { width: auto; max-height: 68dvh; margin-inline: auto; border-radius: var(--radius-card); }
