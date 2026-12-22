@@ -188,16 +188,28 @@ try {
       await cleared;
       return right && kept && opened && written && closed && !text.value && !email.href.includes('?');
     })()`));
-    check('a flyer says it is loading, then shows' + at, await page.run(`(async () => {
+    check('a flyer says it is loading, then shows; a missing one says so' + at, await page.run(`(async () => {
       const loading = document.getElementById('flyer-loading');
       const image = document.getElementById('flyer-image');
+      const error = document.getElementById('flyer-error');
+      const dialog = document.getElementById('flyer-dialog');
       const link = document.querySelector('.feature[data-flyer]');
+      const real = link.getAttribute('href');
+      const settle = () => new Promise((done) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', done, { once: true }); });
+      // A fresh address, so the picture is not already in the browser's memory
+      link.setAttribute('href', real + '?fresh=' + Math.random());
       link.click();
-      const said = !loading.hidden || image.complete;
-      if (!image.complete) await new Promise((done) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', done, { once: true }); });
-      const ok = said && loading.hidden && !image.hidden && image.naturalWidth > 0;
-      document.getElementById('flyer-dialog').close();
-      return ok;
+      const said = loading.textContent === 'Loading the flyer…' && loading.offsetHeight > 0;
+      await settle();
+      const shown = !loading.textContent && loading.offsetHeight === 0 && !image.hidden && image.naturalWidth > 0;
+      dialog.close();
+      link.setAttribute('href', './assets/flyers/missing.webp');
+      link.click();
+      await settle();
+      const failed = !loading.textContent && !error.hidden && image.hidden;
+      dialog.close();
+      link.setAttribute('href', real);
+      return said && shown && failed;
     })()`));
     check('the About menu link opens the fold, without an underline on its heading' + at, await page.run(`(() => {
       const about = document.getElementById('about');
@@ -264,6 +276,9 @@ try {
   }
 
   {
+    const still = await openPage(port, 1280, { reduced: true });
+    check('the lake video stays still under reduced motion on a computer', await still.run("document.getElementById('hero-video').paused"));
+    await still.close();
     const calm = await openPage(port, 390, { reduced: true });
     check('news starts paused under reduced motion', await calm.run("document.querySelector('#news [data-toggle]').getAttribute('aria-label').startsWith('Play')"));
     await calm.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' })");

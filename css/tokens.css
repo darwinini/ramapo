@@ -66,6 +66,8 @@
   --emblem: 9rem;
   --time-column: 8rem;
   --story-text: 16rem; /* room held under a story photo while it loads; measured 2026-12-14 */
+  --hero-fit: 0.093;        /* hero heading per pixel of room: its longest phrase is 10.44em wide (measured 2026-12-22), kept 3% under */
+  --status-room: var(--space-6); /* two lines of the news status on narrow phones, rounded up to a scale step */
   --line-width: 1px;
   --focus-width: 3px;
   --mark: 2px;

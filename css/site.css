@@ -29,7 +29,7 @@ h1, h2 {
   text-wrap: balance;
 }
 /* Each phrase keeps its own line on a phone: the longest is 10.44 times the font size wide (measured 2026-12-22), kept 3% under the room */
-h1 { font-size: min(var(--size-5), calc((100vw - 2 * var(--margin-phone)) * 0.093)); }
+h1 { font-size: min(var(--size-5), calc((100vw - 2 * var(--margin-phone)) * var(--hero-fit))); }
 h1 span { display: block; }
 .nowrap { white-space: nowrap; }
 h2 { font-size: var(--size-4); }
@@ -291,7 +291,7 @@ main:focus, #prayer-result:focus { outline: none; }
 .event:hover .event-title, .feature:hover .feature-title { color: var(--accent); }
 
 /* The final news line wraps below 384px; holding two lines keeps the cards still when loading ends */
-@media (max-width: 383px) { #news-status { min-height: 2lh; } }
+@media (max-width: 383px) { #news-status { min-height: var(--status-room); } }
 /* News: one whole story on a phone, with arrows and a dot for each story below it; three across from tablet up */
 .news > .wrap { display: flex; flex-direction: column; }
 .news-head { display: contents; }
@@ -391,6 +391,7 @@ dialog::backdrop { background: var(--backdrop); }
 .dialog-head h2 { padding-top: var(--space-2); font-size: var(--size-3); }
 .dialog-head .icon-button { margin-right: calc(-1 * var(--space-2)); }
 .flyer-loading { padding-block: var(--space-5); text-align: center; }
+.flyer-loading:empty { display: none; }
 .flyer-note { margin-bottom: var(--space-3); font-weight: var(--weight-strong); }
 #flyer-full { margin-top: var(--space-3); }
 #flyer-image { width: auto; max-height: 68dvh; margin-inline: auto; border-radius: var(--radius-card); }

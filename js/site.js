@@ -64,10 +64,11 @@
   const flyerError = byId('flyer-error');
   const flyerFull = byId('flyer-full');
   const flyerLoading = byId('flyer-loading');
-  flyerImage.addEventListener('load', () => { flyerLoading.hidden = true; });
+  const flyerLoaded = () => { flyerLoading.textContent = ''; };
+  flyerImage.addEventListener('load', flyerLoaded);
   flyerImage.addEventListener('error', () => {
     if (!flyerImage.getAttribute('src')) return;
-    flyerLoading.hidden = true;
+    flyerLoaded();
     flyerImage.hidden = true;
     flyerFull.hidden = true;
     flyerError.hidden = false;
@@ -80,9 +81,9 @@
       flyerImage.hidden = false;
       flyerFull.hidden = false;
       flyerImage.removeAttribute('src');
-      flyerLoading.hidden = false;
+      flyerLoading.textContent = 'Loading the flyer…';
       flyerImage.src = link.href;
-      if (flyerImage.complete && flyerImage.naturalWidth) flyerLoading.hidden = true;
+      if (flyerImage.complete && flyerImage.naturalWidth) flyerLoaded();
       flyerImage.alt = link.dataset.flyer + ' flyer';
       byId('flyer-title').textContent = link.dataset.flyer;
       flyerFull.href = link.href;
