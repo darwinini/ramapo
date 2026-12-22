@@ -162,12 +162,16 @@ try {
       const prayer = document.getElementById('prayer-dialog');
       const text = document.getElementById('prayer-text');
       const tapOutside = () => prayer.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 1, clientY: 1 }));
-      const right = [...document.querySelectorAll('[data-flyer]')].every((link) => {
+      // No flyer needs a correction today, so the check gives one flyer a note of its own
+      const links = [...document.querySelectorAll('[data-flyer]')];
+      links[0].dataset.note = 'Sample correction';
+      const right = links.every((link) => {
         link.click();
         const ok = note.hidden === !link.dataset.note && note.textContent === (link.dataset.note || '');
         flyer.close();
         return ok;
       });
+      delete links[0].dataset.note;
       document.querySelector('[data-open-prayer]').click();
       text.value = 'test';
       tapOutside();
@@ -184,6 +188,50 @@ try {
       await cleared;
       return right && kept && opened && written && closed && !text.value && !email.href.includes('?');
     })()`));
+    check('a flyer says it is loading, then shows; a missing one says so' + at, await page.run(`(async () => {
+      const loading = document.getElementById('flyer-loading');
+      const image = document.getElementById('flyer-image');
+      const error = document.getElementById('flyer-error');
+      const dialog = document.getElementById('flyer-dialog');
+      const link = document.querySelector('.feature[data-flyer]');
+      const real = link.getAttribute('href');
+      const settle = () => new Promise((done) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', done, { once: true }); });
+      // A fresh address, so the picture is not already in the browser's memory
+      // The announcement needs the region on the page before its words change
+      const present = getComputedStyle(loading).display !== 'none' && !loading.hidden && loading.getAttribute('role') === 'status';
+      link.setAttribute('href', real + '?fresh=' + Math.random());
+      link.click();
+      const said = loading.textContent === 'Loading the flyer…' && loading.offsetHeight > 0;
+      await settle();
+      const shown = !loading.textContent && loading.offsetHeight === 0 && !image.hidden && image.naturalWidth > 0;
+      dialog.close();
+      link.setAttribute('href', './assets/flyers/missing.webp');
+      link.click();
+      await settle();
+      const failed = !loading.textContent && !error.hidden && image.hidden;
+      dialog.close();
+      link.setAttribute('href', real);
+      return present && said && shown && failed;
+    })()`));
+    check('the About menu link opens the fold, without an underline on its heading' + at, await page.run(`(() => {
+      const about = document.getElementById('about');
+      const closedAtFirst = !about.open;
+      document.querySelector('a[href="#about"]').click();
+      const heading = about.querySelector('h3');
+      const ok = closedAtFirst && about.open && location.hash === '#about' && getComputedStyle(heading).textDecorationLine === 'none';
+      about.open = false;
+      history.replaceState(null, '', location.pathname);
+      return ok;
+    })()`));
+    check('search finds the Adventist Youth club' + at, await page.run(`(() => {
+      document.querySelector('[data-open-search]').click();
+      const input = document.getElementById('search-input');
+      input.value = 'adventist youth'; input.dispatchEvent(new Event('input'));
+      const found = [...document.querySelectorAll('#search-results .result')].some((r) => (r.getAttribute('href') || '').endsWith('#ministry-ay'));
+      document.getElementById('search-dialog').close();
+      return found;
+    })()`));
+    check('the lake video ' + (width < 700 ? 'waits for the button on a phone' : 'plays by itself') + at, await page.run("document.getElementById('hero-video').paused") === width < 700);
     check('search finds prayer' + at, await page.run(`(() => {
       document.querySelector('[data-open-search]').click();
       const input = document.getElementById('search-input');
@@ -230,6 +278,9 @@ try {
   }
 
   {
+    const still = await openPage(port, 1280, { reduced: true });
+    check('the lake video stays still under reduced motion on a computer', await still.run("document.getElementById('hero-video').paused"));
+    await still.close();
     const calm = await openPage(port, 390, { reduced: true });
     check('news starts paused under reduced motion', await calm.run("document.querySelector('#news [data-toggle]').getAttribute('aria-label').startsWith('Play')"));
     await calm.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' })");

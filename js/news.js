@@ -1,5 +1,7 @@
 /* Adventist news, read live from the publishers each time the page opens. Nothing to update by hand.
-   To add a source, such as Adventist News Network once it allows automated reading, add one entry to SOURCES. */
+   To add a source, such as Adventist News Network once it allows automated reading, add one entry to SOURCES.
+   With three sources, raise the number of cards in index.html: while the news is on screen, cards already shown stay,
+   so the first two publishers could fill every card before the third arrives. */
 (function () {
   'use strict';
   const SOURCES = [

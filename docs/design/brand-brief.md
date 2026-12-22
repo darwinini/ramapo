@@ -28,6 +28,8 @@ Personality, 1–5: sincerity 5 · competence 3 · sophistication 2 · ruggednes
 - **One spacing scale:** 4, 8, 16, 24, 40, 64, 96. Each section has 40 above and below on phones, 64 on desktop (tightened 2026-12-13; Darwin Garcia found the gaps too large).
 - **One button:** solid blue, 48px tall, 8px corners; white on the lake. Every other action is an outlined blue pill, 44px tall, that fills on hover (Darwin Garcia, 2026-12-13); the email address stays a plain link.
 - **Six type sizes, two weights.** Sentence case; no spaced-out capitals.
+- **The hero heading keeps one line per phrase** (Darwin Garcia, 2026-12-22). Below about 470px it scales with the screen, so on a 320px phone it is 26px, 2px under the section headings. Accepted over a fourth line.
+- **Said twice on purpose** (Darwin Garcia): the Saturday time and the address in the hero and again below (decided at the start), and Sabbath School and Adventist Youth in both Worship times (when) and Church ministries (what), decided 2026-12-22.
 - **Boxes only for dialogs and form fields.** Lists use a single hairline between rows. Exceptions, each asked for by Darwin Garcia: the club cards, the news cards and the Bible study cards.
 
 ## Section by section
