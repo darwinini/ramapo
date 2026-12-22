@@ -28,8 +28,10 @@ h1, h2 {
   line-height: var(--leading-tight);
   text-wrap: balance;
 }
-h1 { font-size: min(var(--size-5), 8.6vw); } /* each phrase keeps its own line on a phone */
+/* Each phrase keeps its own line on a phone: the longest is 10.44 times the font size wide (measured 2026-12-22), kept 3% under the room */
+h1 { font-size: min(var(--size-5), calc((100vw - 2.5rem) * 0.093)); }
 h1 span { display: block; }
+.nowrap { white-space: nowrap; }
 h2 { font-size: var(--size-4); }
 h3 { font-size: var(--size-3); font-weight: var(--weight-strong); line-height: var(--leading-tight); }
 p { max-width: var(--measure); text-wrap: pretty; }
@@ -108,7 +110,7 @@ main:focus, #prayer-result:focus { outline: none; }
   border: var(--line-width) solid var(--accent);
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: var(--weight-strong);
   text-decoration: none;
   transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
@@ -288,6 +290,8 @@ main:focus, #prayer-result:focus { outline: none; }
 }
 .event:hover .event-title, .feature:hover .feature-title { color: var(--accent); }
 
+/* The final news line wraps below 384px; holding two lines keeps the cards still when loading ends */
+@media (max-width: 383px) { #news-status { min-height: 2lh; } }
 /* News: one whole story on a phone, with arrows and a dot for each story below it; three across from tablet up */
 .news > .wrap { display: flex; flex-direction: column; }
 .news-head { display: contents; }
@@ -342,7 +346,7 @@ main:focus, #prayer-result:focus { outline: none; }
 #it-is-written img { object-position: 14% 50%; } /* keeps faces in the narrow phone crop */
 .study-body { display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-2); padding: var(--space-3); }
 .section-deep .studies .muted { color: var(--text-muted); }
-.section-deep .studies .pill { margin-top: var(--space-2); border-color: var(--accent); color: var(--accent); }
+.section-deep .studies .pill { margin-top: var(--space-2); border-color: var(--accent); color: var(--accent-text); }
 .section-deep .studies .pill:hover { background: var(--accent); color: var(--on-accent); }
 @media (max-width: 22.4375rem) {
   .studies > li { grid-template-columns: 1fr; }
@@ -386,6 +390,7 @@ dialog::backdrop { background: var(--backdrop); }
 }
 .dialog-head h2 { padding-top: var(--space-2); font-size: var(--size-3); }
 .dialog-head .icon-button { margin-right: calc(-1 * var(--space-2)); }
+.flyer-loading { padding-block: var(--space-5); text-align: center; }
 .flyer-note { margin-bottom: var(--space-3); font-weight: var(--weight-strong); }
 #flyer-full { margin-top: var(--space-3); }
 #flyer-image { width: auto; max-height: 68dvh; margin-inline: auto; border-radius: var(--radius-card); }
@@ -477,8 +482,7 @@ form { display: grid; gap: var(--space-4); }
 mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--label); text-decoration-thickness: var(--mark); text-underline-offset: var(--space-1); }
 .search-empty { display: grid; gap: var(--space-2); padding-block: var(--space-3); }
 #search-preview { display: none; }
-[data-find]:not([data-flyer], section):target :is(h2, h3), section[data-find]:target h2 { text-decoration: underline; text-decoration-color: var(--label); text-decoration-thickness: var(--mark); text-underline-offset: var(--space-1); }
-.section-deep .more[data-find]:target h3 { text-decoration-color: var(--label-on-deep); }
+[data-find]:not([data-flyer], section, details):target :is(h2, h3), section[data-find]:target h2 { text-decoration: underline; text-decoration-color: var(--label); text-decoration-thickness: var(--mark); text-underline-offset: var(--space-1); }
 li[data-find], figure[data-find], details[data-find] { scroll-margin-top: calc(var(--header) + var(--space-4)); }
 
 /* Tablet */

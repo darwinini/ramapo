@@ -11,7 +11,8 @@
   --accent: #256898;        /* links 5.09; white on it 5.98 */
   --accent-hover: #1D557E;  /* white on it 7.92 */
   --on-accent: #FFFFFF;
-  --label: #7E5C1E;         /* gold, 5.20 */
+  --accent-text: #1A5079;   /* pill text, 7.24 on sand, 7.96 on cream */
+  --label: #624610;         /* gold, 7.44 on sand, 8.18 on cream */
   --label-on-deep: #EBD4A7; /* 8.04 on deep */
   --line: #D9D0C0;          /* decorative hairline only */
   --control: #857B6A;       /* field borders, 3.55 on sand, 4.17 on the white field */

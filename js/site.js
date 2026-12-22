@@ -2,7 +2,8 @@
   'use strict';
   const byId = (id) => document.getElementById(id);
 
-  // Lake video: plays silently on a loop unless the visitor prefers reduced motion or is saving data
+  // Lake video: plays silently on a loop on wider screens, unless the visitor prefers reduced motion or is saving data.
+  // Phones keep the still picture, so 1.5 MB does not download before anyone asks; the button plays it
   const video = byId('hero-video');
   const toggle = byId('hero-video-toggle');
   const syncVideo = () => {
@@ -15,7 +16,7 @@
   video.addEventListener('pause', syncVideo);
   toggle.addEventListener('click', () => (video.paused ? playVideo() : video.pause()));
   const saveData = navigator.connection && navigator.connection.saveData;
-  if (!saveData && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) playVideo();
+  if (!saveData && window.matchMedia('(min-width: 700px) and (prefers-reduced-motion: no-preference)').matches) playVideo();
 
   // Menu on phones and tablets
   const menuButton = byId('menu-button');
@@ -62,8 +63,11 @@
   const flyerImage = byId('flyer-image');
   const flyerError = byId('flyer-error');
   const flyerFull = byId('flyer-full');
+  const flyerLoading = byId('flyer-loading');
+  flyerImage.addEventListener('load', () => { flyerLoading.hidden = true; });
   flyerImage.addEventListener('error', () => {
     if (!flyerImage.getAttribute('src')) return;
+    flyerLoading.hidden = true;
     flyerImage.hidden = true;
     flyerFull.hidden = true;
     flyerError.hidden = false;
@@ -76,7 +80,9 @@
       flyerImage.hidden = false;
       flyerFull.hidden = false;
       flyerImage.removeAttribute('src');
+      flyerLoading.hidden = false;
       flyerImage.src = link.href;
+      if (flyerImage.complete && flyerImage.naturalWidth) flyerLoading.hidden = true;
       flyerImage.alt = link.dataset.flyer + ' flyer';
       byId('flyer-title').textContent = link.dataset.flyer;
       flyerFull.href = link.href;

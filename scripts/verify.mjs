@@ -162,12 +162,16 @@ try {
       const prayer = document.getElementById('prayer-dialog');
       const text = document.getElementById('prayer-text');
       const tapOutside = () => prayer.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 1, clientY: 1 }));
-      const right = [...document.querySelectorAll('[data-flyer]')].every((link) => {
+      // No flyer needs a correction today, so the check gives one flyer a note of its own
+      const links = [...document.querySelectorAll('[data-flyer]')];
+      links[0].dataset.note = 'Sample correction';
+      const right = links.every((link) => {
         link.click();
         const ok = note.hidden === !link.dataset.note && note.textContent === (link.dataset.note || '');
         flyer.close();
         return ok;
       });
+      delete links[0].dataset.note;
       document.querySelector('[data-open-prayer]').click();
       text.value = 'test';
       tapOutside();
@@ -184,6 +188,36 @@ try {
       await cleared;
       return right && kept && opened && written && closed && !text.value && !email.href.includes('?');
     })()`));
+    check('a flyer says it is loading, then shows' + at, await page.run(`(async () => {
+      const loading = document.getElementById('flyer-loading');
+      const image = document.getElementById('flyer-image');
+      const link = document.querySelector('.feature[data-flyer]');
+      link.click();
+      const said = !loading.hidden || image.complete;
+      if (!image.complete) await new Promise((done) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', done, { once: true }); });
+      const ok = said && loading.hidden && !image.hidden && image.naturalWidth > 0;
+      document.getElementById('flyer-dialog').close();
+      return ok;
+    })()`));
+    check('the About menu link opens the fold, without an underline on its heading' + at, await page.run(`(() => {
+      const about = document.getElementById('about');
+      const closedAtFirst = !about.open;
+      document.querySelector('a[href="#about"]').click();
+      const heading = about.querySelector('h3');
+      const ok = closedAtFirst && about.open && location.hash === '#about' && getComputedStyle(heading).textDecorationLine === 'none';
+      about.open = false;
+      history.replaceState(null, '', location.pathname);
+      return ok;
+    })()`));
+    check('search finds the Adventist Youth club' + at, await page.run(`(() => {
+      document.querySelector('[data-open-search]').click();
+      const input = document.getElementById('search-input');
+      input.value = 'adventist youth'; input.dispatchEvent(new Event('input'));
+      const found = [...document.querySelectorAll('#search-results .result')].some((r) => (r.getAttribute('href') || '').endsWith('#ministry-ay'));
+      document.getElementById('search-dialog').close();
+      return found;
+    })()`));
+    check('the lake video ' + (width < 700 ? 'waits for the button on a phone' : 'plays by itself') + at, await page.run("document.getElementById('hero-video').paused") === width < 700);
     check('search finds prayer' + at, await page.run(`(() => {
       document.querySelector('[data-open-search]').click();
       const input = document.getElementById('search-input');
