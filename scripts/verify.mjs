@@ -52,6 +52,9 @@ check('every page is open to search engines, with a description and its address 
 const gone = readFileSync(join(root, '404.html'), 'utf8');
 const astray = [...gone.matchAll(/(?:href|src)="\.\/([^"?#]*)[^"#]*(?:#([^"]+))?"/g)].filter(([, file, id]) => (file && !existsSync(join(root, file))) || (id && !ids.includes(id)));
 check('the not-found page works at any address and its links lead somewhere', gone.includes('<base href="/">') && !astray.length, astray.map((m) => m[0]).join(', '));
+const moved = [...gone.matchAll(/^ +'([a-z0-9-]+)': '\.\/([^'#]*)(?:#([^']+))?',$/gm)];
+const stray = moved.filter(([, , file, id]) => (file && !existsSync(join(root, file))) || (id && !ids.includes(id)));
+check('every address of the old Wix site leads somewhere', moved.length === 18 && !stray.length, moved.length + ' found; ' + stray.map((m) => m[0].trim()).join(', '));
 const chapters = [...resourcesHtml.matchAll(/data-day="([^"]+)"><a href="(https:\/\/m\.egwwritings\.org\/en\/book\/130\.\d+)"[^>]*><span class="label tabular">([^<]+)/g)];
 check('reading plan: 87 chapters, one a day from January 1, each with its own link', chapters.length === 87 && new Set(chapters.map((m) => m[2])).size === 87
   && chapters.every((m, i) => m[1] === new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10) && new Date(m[1]).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }) === m[3]));
@@ -475,6 +478,12 @@ try {
     })()`) && !page.errors.length, page.errors.join(' | '));
     await page.close();
   }
+  await Promise.all([['donate', '/#give'], ['Contact/', '/#find-us'], ['events/', '/events.html'], ['events-1/the-christmas-story', '/events.html'], ['constructor', '/constructor']].map(async ([from, to]) => {
+    const page = await openPage(port, 390, { path: from });
+    const landed = await page.run('location.pathname + location.hash');
+    check('the old address /' + from + ' ends at ' + to, landed === to && !page.errors.length, landed + ' ' + page.errors.join(' | '));
+    await page.close();
+  }));
   for (const [now, left, months, line] of [['2027-01-05T17:00:00Z', 2, 1, false], ['2027-01-20T17:00:00Z', 0, 0, true]]) {
     const page = await openPage(port, 390, { path: 'events.html', now });
     const found = await page.run(`({ rows: document.querySelectorAll('.event').length, months: document.querySelectorAll('.month').length, line: document.getElementById('events-line').textContent, month: document.getElementById('calendar-month').textContent })`);

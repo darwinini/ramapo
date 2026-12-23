@@ -15,7 +15,7 @@ Plain HTML, CSS and JavaScript. Nothing to install; the only step after editing 
 - The events page (`events.html`) lists every event by month; `js/events.js` draws its calendar from that list. Add each event there as a row with `data-starts` and `data-ends`, and on the front page too when it should show there.
 - The resources page (`resources.html`) holds the 2027 reading plan and the same Bible studies as the front page; change a study in both. `js/resources.js` marks today's chapter and keeps the visitor's check marks on their own device.
 - A flyer with something printed wrong: add `data-note="…"` beside its `data-flyer`, on both pages, and the correction shows above the picture.
-- `404.html` is what visitors see at an address that does not exist, such as one from the old Wix site.
+- `404.html` is what visitors see at an address that does not exist, and it sends visitors from the old Wix pages, such as `/donate`, to where that content is now. The list came from the Internet Archive's copy of the old sitemap (July 2025), without Wix's sample blog posts. It needs JavaScript; without it, visitors see the not-found page and its links.
 - News: `js/news.js` reads the North American Division and the Atlantic Union Gleaner each time the page opens. Nobody updates it by hand.
 - Top of the page: add a second `.hero-slide` in `index.html` and the arrows and rotation appear.
 

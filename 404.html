@@ -3,6 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <base href="/">
+  <script>
+    // Pages of the old Wix site, and where each one's content is now. GitHub Pages cannot redirect, so this page does
+    const moved = {
+      'adventurers-and-pathfinders': './#ministries',
+      'blog': './#news',
+      'book-online': './#find-us',
+      'children-s-ministry': './#ministry-kids',
+      'contact': './#find-us',
+      'copy-of-home-1': './',
+      'donate': './#give',
+      'events': './events.html',
+      'events-1': './events.html',
+      'family-ministries': './#ministry-family',
+      'gallery': './#follow',
+      'health-ministries': './#ministry-health',
+      'ministries': './#ministries',
+      'our-beliefs': './#beliefs',
+      'our-beliefs-in-detail': './#beliefs',
+      'personal-ministries': './#ministry-personal',
+      'virtual-church-service': './#worship',
+      'woman-s-ministry': './#ministry-adults',
+    };
+    const old = location.pathname.toLowerCase().replace(/^\/(events-1)\/.*/, '/$1').replace(/^\/|\/$/g, '');
+    if (Object.hasOwn(moved, old)) location.replace(moved[old]);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#FBF7EF">
