@@ -573,6 +573,10 @@ try {
           const size = (el) => parseFloat(getComputedStyle(el).fontSize);
           const title = document.querySelector('h1');
           if (size(title) <= size(document.querySelector('main p'))) problems.push('the page heading is no larger than the text: ' + size(title));
+          for (const phrase of document.querySelectorAll('#hero-title span')) {
+            const lines = Math.round(phrase.getBoundingClientRect().height / parseFloat(getComputedStyle(phrase).lineHeight));
+            if (lines > 2) problems.push('a hero phrase takes ' + lines + ' lines: ' + phrase.textContent);
+          }
           for (const card of document.querySelectorAll('.month .event')) {
             const gap = card.querySelector('.event-text').getBoundingClientRect().top - card.querySelector('img').getBoundingClientRect().bottom;
             if (gap >= 0 && Math.abs(gap - parseFloat(getComputedStyle(card).rowGap)) > 1) problems.push('uneven gap under a flyer: ' + Math.round(gap));

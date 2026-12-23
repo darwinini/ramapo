@@ -32,7 +32,7 @@ h1, h2 {
 /* Each phrase keeps its own line on a phone: the longest is 10.44 times the font size wide (measured 2026-12-22), kept 3% under the room */
 h1 { font-size: max(var(--size-4), min(var(--size-5), calc((100vw - 2 * var(--margin-phone)) * var(--hero-fit)))); }
 /* The three lines of the front page start smaller, so they get their own floor: large text wraps them, and never leaves them below the text under them */
-#hero-title { font-size: max(var(--hero-least), min(var(--size-5), calc((100vw - 2 * var(--margin-phone)) * var(--hero-fit)))); }
+#hero-title { font-size: max(min(var(--hero-least), 100vw * var(--hero-wrap)), min(var(--size-5), calc((100vw - 2 * var(--margin-phone)) * var(--hero-fit)))); }
 h1 span { display: block; }
 .nowrap { white-space: nowrap; }
 h2 { font-size: min(var(--size-4), 100vw * var(--heading-fit)); }
