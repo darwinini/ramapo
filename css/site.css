@@ -116,6 +116,7 @@ main:focus, #prayer-result:focus { outline: none; }
   background: transparent;
   color: var(--accent-text);
   font-weight: var(--weight-strong);
+  text-align: center; /* a link does not center its own words, as a button does */
   text-decoration: none;
   transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
 }
@@ -713,6 +714,10 @@ li[data-find], figure[data-find], details[data-find] { scroll-margin-top: var(--
     .month .event { align-content: start; row-gap: var(--space-3); }
     .month .event .icon { display: none; }
   }
+}
+/* The same for the smaller flyer below 900px: padding, flyer, words, arrow and gaps need 19.83rem and the 2px border */
+@container event-card (max-width: 19.95rem) {
+  .month .event .icon { display: none; }
 }
 @container event-list (max-width: 14rem) {
   .event { grid-template-columns: minmax(0, 1fr); }
