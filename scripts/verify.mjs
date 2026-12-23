@@ -238,6 +238,10 @@ async function checkLinks(page, at, kinds) {
     return weak.map((link) => link.textContent.trim() || link.className).join(', ');
   })()`);
   check('links reach 7:1 contrast' + at, !weak, weak);
+  // Firefox splits the words at a line-break hint that sits directly in a flex link, and puts the gap between them twice.
+  // Chrome, which runs these checks, does not, so this looks for the cause and not for the gap
+  const split = await page.run(`[...document.querySelectorAll('wbr')].map((hint) => hint.parentElement).filter((el) => getComputedStyle(el).display.includes('flex')).map((el) => el.textContent.trim()).join(', ')`);
+  check('no line-break hint splits a link in Firefox' + at, !split, split);
 }
 
 const tooLong = setTimeout(() => { console.log('FAIL  stopped after six minutes'); chrome.kill(); process.exit(1); }, 360000);
