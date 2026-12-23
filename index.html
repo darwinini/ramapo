@@ -9,11 +9,12 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=aacc41b2">
-  <link rel="stylesheet" href="./css/site.css?v=aacc41b2">
-  <script src="./js/site.js?v=aacc41b2" defer></script>
-  <script src="./js/news.js?v=aacc41b2" defer></script>
-  <script src="./js/search.js?v=aacc41b2" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=9eef2cf4">
+  <link rel="stylesheet" href="./css/site.css?v=9eef2cf4">
+  <script src="./js/shared.js?v=9eef2cf4" defer></script>
+  <script src="./js/site.js?v=9eef2cf4" defer></script>
+  <script src="./js/news.js?v=9eef2cf4" defer></script>
+  <script src="./js/search.js?v=9eef2cf4" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -138,7 +139,7 @@
           <h2>Upcoming events</h2>
           <p class="muted" id="events-line">Choose an event to see its flyer.</p>
         </div>
-        <!-- data-ends is an event's last day: js/site.js takes it off the page the next day. The first .feature still to come is the large one -->
+        <!-- data-ends is an event's last day: js/shared.js takes it off the page the next day. The first .feature still to come is the large one -->
         <div class="events">
           <a class="feature" data-ends="2026-12-26" href="./assets/flyers/christmas-carol-dec-26.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-carol-dec-26.webp" data-keys="navidad music singing carols caroling" data-flyer="Christmas Carol Service">
             <img src="./assets/flyers/christmas-carol-dec-26-800.webp" width="800" height="1132" loading="lazy" alt="">
@@ -182,6 +183,7 @@
             </a></li>
           </ul>
         </div>
+        <a class="pill events-all" href="./events.html">See the full calendar <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
       </div>
     </section>
 

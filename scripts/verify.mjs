@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
-import { stamped } from './stamp.mjs';
+import { PAGES, stamped } from './stamp.mjs';
 
 const root = resolve(process.argv[2] || join(import.meta.dirname, '..'));
 const chromePath = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -27,9 +27,14 @@ const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 check('ids are unique', new Set(ids).size === ids.length, ids.filter((id, i) => ids.indexOf(id) !== i).join(', '));
 const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== 'top' && !ids.includes(id));
 check('links within the page lead somewhere', !anchors.length, anchors.join(', '));
+const eventsHtml = readFileSync(join(root, 'events.html'), 'utf8');
+const eventsIds = [...eventsHtml.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+check('events page: ids are unique', new Set(eventsIds).size === eventsIds.length);
+const lost = [...eventsHtml.matchAll(/href="(\.\/)?#([^"]+)"/g)].filter(([, front, id]) => !id.startsWith('i-') && !(front ? ids : eventsIds).includes(id)).map((m) => m[0]);
+check('events page: links lead somewhere, here and on the front page', !lost.length, lost.join(', '));
 const css = readFileSync(join(root, 'css', 'site.css'), 'utf8');
 const files = [
-  ...[...html.matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"]+)"/g)].map((m) => m[1]),
+  ...[...(html + eventsHtml).matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"]+)"/g)].map((m) => m[1]),
   ...[...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((part) => part.trim().split(' ')[0].replace('./', ''))),
   ...[...css.matchAll(/url\("\.\.\/([^"]+)"\)/g)].map((m) => m[1]),
 ];
@@ -37,8 +42,8 @@ const files = [
 const inGit = new Set(spawnSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8' }).stdout.split('\n'));
 const missing = files.map((file) => file.split('?')[0]).filter((file) => !inGit.has(file));
 check('every local file is in git', files.length > 0 && !missing.length, missing.join(', '));
-check('styles and scripts carry their current version', stamped(root) === html
-  && [...html.matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
+check('styles and scripts carry their current version', PAGES.every((name) => stamped(root, name) === readFileSync(join(root, name), 'utf8'))
+  && [...(html + eventsHtml).matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
 const undated = [...html.matchAll(/<a class="feature"[^>]*>|<li[^>]*><a class="event"/g)].filter((m) => !/data-ends="\d{4}-\d{2}-\d{2}"/.test(m[0]));
 check('every event has its last day', !undated.length, undated.join(', '));
 // A mistyped date would hide an event early, so it must match the words beside it and the order of the list
@@ -55,7 +60,19 @@ check('each last day matches the date shown', !wrong.length && rows.length + fea
 const inOrder = (list) => list.every((m, i) => !i || list[i - 1][1] <= m[1]);
 check('events are in date order, and each hidden large one also has its row', inOrder(rows) && inOrder(features)
   && features.every((m, i) => (i ? / hidden>/.test(m[0]) && rows.some((row) => row[1] === m[1] && row[2] === m[2]) : !/ hidden>/.test(m[0]))));
-const unsafe = [...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
+// The events page is the full list, so everything on the front page must be there with the same last day.
+// The Christmas calendar is the one exception: its programs are listed one by one
+const full = [...eventsHtml.matchAll(/data-starts="([^"]+)" data-ends="([^"]+)"><a class="event" href="([^"]+)"[\s\S]*?class="label tabular">([^<]+)/g)];
+const absent = [...rows, ...features].filter((m) => !m[2].includes('christmas-calendar') && !full.some((e) => e[2] === m[1] && e[3] === m[2]));
+check('events page: has every event of the front page, with the same last day', full.length === [...eventsHtml.matchAll(/class="event"/g)].length && !absent.length, absent.map((m) => m[2]).join(', '));
+const misdated = full.filter(([, starts, ends, , label], i) => {
+  const [, month, first, last] = label.match(/([A-Z][a-z]{2}) (\d+)(?:–(?:[A-Z][a-z]{2} )?(\d+))?/) || [];
+  const weekday = label.match(/^\w+day/);
+  return say(starts, { month: 'short', day: 'numeric' }) !== month + ' ' + first || say(ends, { day: 'numeric' }) !== (last || first) || starts > ends
+    || (weekday && say(starts, { weekday: 'long' }) !== weekday[0]) || (i && full[i - 1][1] > starts);
+});
+check('events page: dates match the words beside them, in order', !misdated.length, misdated.map((m) => m[4]).join(', '));
+const unsafe = [...(html + eventsHtml).matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
 // Page
@@ -99,7 +116,7 @@ const madeUpStories = (site, photos, few) => {
   ];
 };
 
-const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false, now = '2026-12-22T17:00:00Z', zone = '' } = {}) => {
+const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false, now = '2026-12-22T17:00:00Z', zone = '', path = '' } = {}) => {
   const tab = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
   const socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((done) => { socket.onopen = done; });
@@ -152,7 +169,7 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
   // A fixed day, so the checks do not change as events end
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const Real = Date; const gap = Real.parse('${now}') - Real.now();
     window.Date = class extends Real { constructor(...given) { if (given.length) super(...given); else super(Real.now() + gap); } static now() { return Real.now() + gap; } }; }` });
-  await send('Page.navigate', { url: home });
+  await send('Page.navigate', { url: home + path });
   await wait(1800);
   return { run, errors, asked, close: () => { socket.close(); return fetch('http://127.0.0.1:' + port + '/json/close/' + tab.id); } };
 };
@@ -328,6 +345,49 @@ try {
         await page.close();
       }
     }
+  }
+
+  for (const width of [320, 390, 768, 1280]) {
+    const page = await openPage(port, width, { path: 'events.html' });
+    const at = ' at ' + width;
+    check('events page: no sideways scroll, no script errors' + at, await page.run('document.documentElement.scrollWidth <= innerWidth') && !page.errors.length, page.errors.join(' | '));
+    check('events page: the calendar opens on this month, with today marked' + at, await page.run(`document.getElementById('calendar-month').textContent === 'December 2026' && document.querySelector('.day.is-today').textContent === '22' && document.querySelectorAll('.day').length === 31`));
+    check('events page: every event shows on the calendar in its month, each day leads to its details' + at, await page.run(`(() => {
+      const seen = new Set();
+      let last = '';
+      while (last !== document.getElementById('calendar-month').textContent) {
+        last = document.getElementById('calendar-month').textContent;
+        document.querySelectorAll('.day-event').forEach((bar) => seen.add(bar.getAttribute('href')));
+        if ([...document.querySelectorAll('a.day')].some((day) => !document.querySelector(day.getAttribute('href')))) return false;
+        document.getElementById('month-after').click();
+      }
+      return last === 'December 2027' && document.getElementById('month-after').disabled && [...document.querySelectorAll('[data-starts]')].every((row) => seen.has('#' + row.id));
+    })()`));
+    check('events page: a month can be chosen; a long event covers all its days' + at, await page.run(`(() => {
+      document.querySelector('[aria-label^="January 2027"]').click();
+      const days = [...document.querySelectorAll('a.day')].map((day) => +day.textContent);
+      return document.getElementById('calendar-month').textContent === 'January 2027' && document.activeElement.id === 'calendar-month' && String(days) === '2,6,7,8,9,10,11,12,13,14,15,16';
+    })()`));
+    check('events page: days are easy to tap, no word is cut' + at, await page.run(`(() => {
+      const wide = [...document.querySelectorAll('a.day')].every((day) => { const box = day.getBoundingClientRect(); return box.width >= 36 && box.height >= 44; });
+      return wide && [...document.querySelectorAll('.day-event span')].every((word) => word.scrollWidth <= word.clientWidth + 1);
+    })()`));
+    check('events page: the menu and a flyer open' + at, await page.run(`(() => {
+      const menu = document.getElementById('menu-button');
+      const works = !menu.offsetHeight || (menu.click(), document.getElementById('site-nav').classList.contains('is-open'));
+      document.querySelector('.event').click();
+      const dialog = document.getElementById('flyer-dialog');
+      const open = dialog.open;
+      dialog.close();
+      return works && open;
+    })()`));
+    await page.close();
+  }
+  for (const [now, left, line] of [['2027-01-05T17:00:00Z', 1, false], ['2027-01-20T17:00:00Z', 0, true]]) {
+    const page = await openPage(port, 390, { path: 'events.html', now });
+    const found = await page.run(`({ rows: document.querySelectorAll('.event').length, months: document.querySelectorAll('.month').length, line: document.getElementById('events-line').textContent, month: document.getElementById('calendar-month').textContent })`);
+    check('events page: ended events are gone on ' + now.slice(0, 10), found.rows === left && found.months === left && (found.line === 'New events will be posted here.') === line && found.month === 'January 2027' && !page.errors.length, JSON.stringify(found) + page.errors.join(' | '));
+    await page.close();
   }
 
   {
