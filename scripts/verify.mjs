@@ -41,6 +41,20 @@ check('styles and scripts carry their current version', stamped(root) === html
   && [...html.matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
 const undated = [...html.matchAll(/<a class="feature"[^>]*>|<li[^>]*><a class="event"/g)].filter((m) => !/data-ends="\d{4}-\d{2}-\d{2}"/.test(m[0]));
 check('every event has its last day', !undated.length, undated.join(', '));
+// A mistyped date would hide an event early, so it must match the words beside it and the order of the list
+const rows = [...html.matchAll(/<li data-ends="([^"]+)"><a class="event" href="([^"]+)"[\s\S]*?class="label tabular">([^<]+)</g)];
+const features = [...html.matchAll(/<a class="feature" data-ends="([^"]+)" href="([^"]+)"[^>]*>[\s\S]*?class="label tabular">([^<]+)</g)];
+const say = (ends, options) => new Date(ends + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+const wrong = [...rows, ...features].filter(([, ends, , label]) => {
+  const month = (label.match(/[A-Z][a-z]{2}(?= \d)/g) || []).pop();
+  const lastDay = (label.split(' · ')[0].match(/\d+/g) || []).pop();
+  const weekday = label.match(/^\w+day/);
+  return say(ends, { month: 'short', day: 'numeric' }) !== month + ' ' + lastDay || (weekday && say(ends, { weekday: 'long' }) !== weekday[0]);
+});
+check('each last day matches the date shown', !wrong.length && rows.length + features.length === [...html.matchAll(/class="(?:feature|event)"/g)].length, wrong.map((m) => m[1] + ' ' + m[3]).join(', '));
+const inOrder = (list) => list.every((m, i) => !i || list[i - 1][1] <= m[1]);
+check('events are in date order, and each hidden large one also has its row', inOrder(rows) && inOrder(features)
+  && features.every((m, i) => (i ? / hidden>/.test(m[0]) && rows.some((row) => row[1] === m[1] && row[2] === m[2]) : !/ hidden>/.test(m[0]))));
 const unsafe = [...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
@@ -85,7 +99,7 @@ const madeUpStories = (site, photos, few) => {
   ];
 };
 
-const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false, now = '2026-12-22T17:00:00Z' } = {}) => {
+const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false, now = '2026-12-22T17:00:00Z', zone = '' } = {}) => {
   const tab = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
   const socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((done) => { socket.onopen = done; });
@@ -134,6 +148,7 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
   await send('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] });
   await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 700 });
   if (reduced) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  if (zone) await send('Emulation.setTimezoneOverride', { timezoneId: zone });
   // A fixed day, so the checks do not change as events end
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const Real = Date; const gap = Real.parse('${now}') - Real.now();
     window.Date = class extends Real { constructor(...given) { if (given.length) super(...given); else super(Real.now() + gap); } static now() { return Real.now() + gap; } }; }` });
@@ -297,10 +312,13 @@ try {
         fits: document.documentElement.scrollWidth <= innerWidth,
       };
     })()`;
-    const features = [...html.matchAll(/class="feature" data-ends="([^"]+)" href="([^"]+)"/g)];
     for (const day of lastDays) {
-      for (const [time, gone] of [['T03:59:00Z', false], ['T12:00:00Z', true]]) {
-        const page = await openPage(port, 390, { now: dayAfter(day) + time });
+      // Midnight in New York is 04:00 or 05:00 UTC, by the season
+      const summer = new Date(day + 'T17:00:00Z').toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }) === '13';
+      const midnight = Date.parse(dayAfter(day) + (summer ? 'T04:00:00Z' : 'T05:00:00Z'));
+      // The visitor's own clock must not matter: Tokyo is hours ahead of New York, Honolulu hours behind
+      for (const [minute, gone, zone] of [[-1, false, 'Asia/Tokyo'], [1, true, 'Pacific/Honolulu']]) {
+        const page = await openPage(port, 390, { now: new Date(midnight + minute * 60000).toISOString(), zone });
         const found = await page.run(seen);
         const next = features.find((m) => (gone ? m[1] > day : m[1] >= day));
         const right = found.ends.every((end) => (gone ? end > day : end >= day)) && (gone || found.ends.includes(day))

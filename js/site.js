@@ -55,9 +55,9 @@
   const eventList = document.querySelector('.event-list');
   if (feature) {
     feature.hidden = false;
-    eventList.querySelectorAll('.event').forEach((row) => { if (row.href === feature.href) row.closest('li').remove(); });
+    if (eventList) eventList.querySelectorAll('.event').forEach((row) => { if (row.href === feature.href) row.closest('li').remove(); });
   }
-  if (!eventList.children.length) eventList.remove();
+  if (eventList && !eventList.children.length) eventList.remove();
   if (!document.querySelector('.feature, .event')) byId('events-line').textContent = 'New events will be posted here.';
 
   // Dialogs: the browser holds focus inside, closes on Escape and returns focus

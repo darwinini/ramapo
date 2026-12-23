@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript. Nothing to install; the only step after editing 
 - `npm run verify` checks the files, then the page in headless Chrome. Needs Node 22 or later and Google Chrome. Run it before every pull request.
 - `npm run stamp` after any change to `css/` or `js/`, so browsers fetch the new files together with the page.
 - Design decisions: `docs/design/brand-brief.md`. Colours, type and spacing: `css/tokens.css`.
-- Events: each one carries its last day as `data-ends="2027-01-16"` and leaves the page the next day, New York time. List every event as a row, in date order; one that may take the large spot also gets a hidden `.feature` above the rows.
+- Events: each one carries its last day as `data-ends="2027-01-16"` and leaves the page the next day, New York time. List events as rows, in date order. One that may take the large spot later also gets a hidden `.feature` above the rows; the first `.feature`, large today, needs no row. Without JavaScript nothing leaves by itself.
 - News: `js/news.js` reads the North American Division and the Atlantic Union Gleaner each time the page opens. Nobody updates it by hand.
 - Top of the page: add a second `.hero-slide` in `index.html` and the arrows and rotation appear.
 

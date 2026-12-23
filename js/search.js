@@ -180,7 +180,7 @@
     status.textContent = found.length === 1 ? '1 result' : (found.length || 'No') + ' results';
 
     if (!found.length) {
-      const help = make('p', 'muted', 'Try a shorter word, such as “prayer” or “Christmas”, or email ');
+      const help = make('p', 'muted', 'Try a shorter word, such as “prayer” or “worship”, or email ');
       const mail = make('a', 'inline-link', 'ramaposdachurch@gmail.com');
       mail.href = 'mailto:ramaposdachurch@gmail.com';
       help.append(mail, '.');
