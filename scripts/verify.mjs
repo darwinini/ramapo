@@ -28,13 +28,22 @@ check('ids are unique', new Set(ids).size === ids.length, ids.filter((id, i) => 
 const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== 'top' && !ids.includes(id));
 check('links within the page lead somewhere', !anchors.length, anchors.join(', '));
 const eventsHtml = readFileSync(join(root, 'events.html'), 'utf8');
-const eventsIds = [...eventsHtml.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
-check('events page: ids are unique', new Set(eventsIds).size === eventsIds.length);
-const lost = [...eventsHtml.matchAll(/href="(\.\/)?#([^"]+)"/g)].filter(([, front, id]) => !id.startsWith('i-') && !(front ? ids : eventsIds).includes(id)).map((m) => m[0]);
-check('events page: links lead somewhere, here and on the front page', !lost.length, lost.join(', '));
+const resourcesHtml = readFileSync(join(root, 'resources.html'), 'utf8');
+const idsOf = (page) => [...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+for (const [name, page] of [['events page', eventsHtml], ['resources page', resourcesHtml]]) {
+  const own = idsOf(page);
+  check(name + ': ids are unique', new Set(own).size === own.length);
+  const lost = [...page.matchAll(/href="(\.\/)?#([^"]+)"/g)].filter(([, front, id]) => !id.startsWith('i-') && !(front ? ids : own).includes(id)).map((m) => m[0]);
+  check(name + ': links lead somewhere, here and on the front page', !lost.length, lost.join(', '));
+}
+const chapters = [...resourcesHtml.matchAll(/data-day="([^"]+)"><a href="(https:\/\/m\.egwwritings\.org\/en\/book\/130\.\d+)"[^>]*><span class="label tabular">([^<]+)/g)];
+check('reading plan: 87 chapters, one a day from January 1, each with its own link', chapters.length === 87 && new Set(chapters.map((m) => m[2])).size === 87
+  && chapters.every((m, i) => m[1] === new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10) && new Date(m[1]).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }) === m[3]));
+const studies = (page) => (page.split('<ul class="studies">')[1] || '').split('</ul>')[0].replace(/ data-[a-z]+="[^"]*"/g, '');
+check('Bible studies are the same on the front page and the resources page', studies(html).length > 1000 && studies(html) === studies(resourcesHtml));
 const css = readFileSync(join(root, 'css', 'site.css'), 'utf8');
 const files = [
-  ...[...(html + eventsHtml).matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"#][^"]*)"/g)].map((m) => m[1]),
+  ...[...(html + eventsHtml + resourcesHtml).matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"#][^"]*)"/g)].map((m) => m[1]),
   ...[...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((part) => part.trim().split(' ')[0].replace('./', ''))),
   ...[...css.matchAll(/url\("\.\.\/([^"]+)"\)/g)].map((m) => m[1]),
 ];
@@ -43,7 +52,7 @@ const inGit = new Set(spawnSync('git', ['-C', root, 'ls-files'], { encoding: 'ut
 const missing = files.map((file) => file.split('?')[0]).filter((file) => !inGit.has(file));
 check('every local file is in git', files.length > 0 && !missing.length, missing.join(', '));
 check('styles and scripts carry their current version', PAGES.every((name) => stamped(root, name) === readFileSync(join(root, name), 'utf8'))
-  && [...(html + eventsHtml).matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
+  && [...(html + eventsHtml + resourcesHtml).matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
 const undated = [...html.matchAll(/<a class="feature"[^>]*>|<li[^>]*><a class="event"/g)].filter((m) => !/data-ends="\d{4}-\d{2}-\d{2}"/.test(m[0]));
 check('every event has its last day', !undated.length, undated.join(', '));
 // A mistyped date would hide an event early, so it must match the words beside it and the order of the list
@@ -72,7 +81,7 @@ const misdated = full.filter(([, starts, ends, , label], i) => {
     || (weekday && say(starts, { weekday: 'long' }) !== weekday[0]) || (i && full[i - 1][1] > starts);
 });
 check('events page: dates match the words beside them, in order', !misdated.length, misdated.map((m) => m[4]).join(', '));
-const unsafe = [...(html + eventsHtml).matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
+const unsafe = [...(html + eventsHtml + resourcesHtml).matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
 // Page
@@ -380,6 +389,22 @@ try {
       const open = dialog.open;
       dialog.close();
       return works && open;
+    })()`));
+    await page.close();
+  }
+  for (const [width, now, button, open, marked] of [[320, '2026-12-22T17:00:00Z', 'Read chapter 1', 1, 0], [390, '2027-02-12T17:00:00Z', 'Read today’s chapter', 1, 1], [768, '2027-03-28T17:00:00Z', 'Read today’s chapter', 1, 1], [1280, '2027-04-02T17:00:00Z', 'Read chapter 1', 3, 0]]) {
+    const page = await openPage(port, width, { path: 'resources.html', now });
+    const at = ' at ' + width + ' on ' + now.slice(0, 10);
+    check('resources page: no sideways scroll, no script errors' + at, await page.run('document.documentElement.scrollWidth <= innerWidth') && !page.errors.length, page.errors.join(' | '));
+    const found = await page.run(`({ button: document.getElementById('plan-today').firstChild.data, open: document.querySelectorAll('.plan-month[open]').length, marked: [...document.querySelectorAll('.is-today')].map((day) => day.dataset.day).join(), same: !document.querySelector('.is-today') || document.querySelector('.is-today a').href === document.getElementById('plan-today').href, shown: !document.querySelector('.is-today') || !!document.querySelector('.is-today').offsetHeight })`);
+    check('reading plan: the button and the marked day follow the date' + at, found.button === button && found.open === open && found.marked === (marked ? now.slice(0, 10) : '') && found.same && found.shown, JSON.stringify(found));
+    check('reading plan: a check mark counts and is kept' + at, await page.run(`(() => {
+      const box = document.querySelector('.plan-check input');
+      const was = document.getElementById('plan-count').textContent;
+      box.click();
+      const kept = localStorage.getItem('desire-of-ages-2027') === '["2027-01-01"]' && document.getElementById('plan-count').textContent === '1 of 87 chapters read.' && document.getElementById('plan-bar').value === 1;
+      box.click();
+      return kept && was === '0 of 87 chapters read.' && document.getElementById('plan-count').textContent === was;
     })()`));
     await page.close();
   }

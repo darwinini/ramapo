@@ -43,6 +43,7 @@
 
   // Flyers: plain links to the image, opened in a dialog when scripts run
   const flyerDialog = byId('flyer-dialog');
+  if (!flyerDialog) return;
   const flyerImage = byId('flyer-image');
   const flyerError = byId('flyer-error');
   const flyerFull = byId('flyer-full');
