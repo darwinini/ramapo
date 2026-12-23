@@ -212,6 +212,26 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
   return { run, errors, asked, close: () => { socket.close(); return fetch('http://127.0.0.1:' + port + '/json/close/' + tab.id); } };
 };
 
+// Each kind must be on the page, so a renamed class cannot pass unseen. Solid backgrounds only
+async function checkLinks(page, at, kinds) {
+  const weak = await page.run(`(() => {
+    const parts = (color) => (color.match(/[\\d.]+/g) || []).map(Number);
+    const light = (color) => { const [r, g, b] = parts(color).slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const kinds = ${JSON.stringify(kinds)};
+    const missing = kinds.filter((kind) => !document.querySelector(kind));
+    if (missing.length) return 'none found: ' + missing.join(', ');
+    const links = [...document.querySelectorAll(kinds.join())];
+    const weak = links.filter((link) => {
+      let behind = link;
+      while (behind && parts(getComputedStyle(behind).backgroundColor)[3] === 0) behind = behind.parentElement;
+      const [high, low] = [light(getComputedStyle(link).color), light(getComputedStyle(behind || document.body).backgroundColor)].sort((a, b) => b - a);
+      return (high + 0.05) / (low + 0.05) < 7;
+    });
+    return weak.map((link) => link.textContent.trim() || link.className).join(', ');
+  })()`);
+  check('links reach 7:1 contrast' + at, !weak, weak);
+}
+
 const tooLong = setTimeout(() => { console.log('FAIL  stopped after six minutes'); chrome.kill(); process.exit(1); }, 360000);
 
 try {
@@ -223,6 +243,8 @@ try {
     const page = await openPage(port, width);
     const at = ' at ' + width;
     check('no sideways scroll' + at, await page.run('document.documentElement.scrollWidth <= innerWidth'));
+    await checkLinks(page, at, ['.text-link', '.inline-link', '.pill']);
+    check('every pop-up window has the same 16px corners' + at, await page.run("[...document.querySelectorAll('dialog')].length === 3 && [...document.querySelectorAll('dialog')].every((dialog) => getComputedStyle(dialog).borderRadius === '16px')"));
     check('search finds the Bible studies' + at, await page.run(`(() => {
       document.querySelector('[data-open-search]').click();
       const input = document.getElementById('search-input');
@@ -399,6 +421,7 @@ try {
   if (runs('pages')) {
   for (const width of [320, 390, 768, 1280]) {
     const page = await openPage(port, width, { path: 'events.html' });
+    await checkLinks(page, ' on the events page at ' + width, ['.site-nav [aria-current]', '.text-link']);
     const at = ' at ' + width;
     check('events page: no sideways scroll, no script errors' + at, await page.run('document.documentElement.scrollWidth <= innerWidth') && !page.errors.length, page.errors.join(' | '));
     check('events page: the calendar opens on this month, with today marked' + at, await page.run(`document.getElementById('calendar-month').textContent === 'December 2026' && document.querySelector('.day.is-today').textContent === '22' && document.querySelectorAll('.day').length === 31`));
@@ -450,6 +473,7 @@ try {
   }
   for (const [width, now, button, open, marked] of [[320, '2026-12-22T17:00:00Z', 'Read chapter 1', 1, 0], [390, '2027-02-12T17:00:00Z', 'Read today’s chapter', 1, 1], [768, '2027-03-28T17:00:00Z', 'Read today’s chapter', 1, 1], [1280, '2027-04-02T17:00:00Z', 'Read chapter 1', 3, 0]]) {
     const page = await openPage(port, width, { path: 'resources.html', now });
+    await checkLinks(page, ' on the resources page at ' + width, ['.site-nav [aria-current]', '.text-link']);
     const at = ' at ' + width + ' on ' + now.slice(0, 10);
     check('resources page: no sideways scroll, no script errors' + at, await page.run('document.documentElement.scrollWidth <= innerWidth') && !page.errors.length, page.errors.join(' | '));
     const found = await page.run(`({ button: document.getElementById('plan-today').firstChild.data, open: document.querySelectorAll('.plan-month[open]').length, marked: [...document.querySelectorAll('.is-today')].map((day) => day.dataset.day).join(), same: !document.querySelector('.is-today') || document.querySelector('.is-today a').href === document.getElementById('plan-today').href, shown: !document.querySelector('.is-today') || !!document.querySelector('.is-today').offsetHeight })`);

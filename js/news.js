@@ -72,7 +72,7 @@
     const credit = card.querySelector('[data-credit]');
     card.querySelector('a').href = story.link;
     // Read aloud as the headline, not the whole card
-    card.querySelector('a').setAttribute('aria-label', story.title + '. Learn more (opens in a new tab)');
+    card.querySelector('a').setAttribute('aria-label', story.title + '. Read story (opens in a new tab)');
     // A photo that will not load leaves its quiet block, without a credit for a picture nobody can see
     img.addEventListener('error', () => { credit.textContent = ''; });
     img.src = story.photo.url;

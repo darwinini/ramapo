@@ -7,11 +7,11 @@
   --text: #151E27;          /* 14.34 */
   --text-muted: #424F5C;    /* 7.14 on sand */
   --text-on-deep: #FFFFFF;  /* 11.64 on deep */
-  --heading-accent: #163B59;/* worship times, 9.91 */
-  --accent: #256898;        /* links 5.09; white on it 5.98 */
+  --heading-accent: #163B59;/* worship times, links under the pointer, 9.91 */
+  --accent: #256898;        /* buttons, edges and icons; white on it 5.98 */
   --accent-hover: #1D557E;  /* white on it 7.92 */
   --on-accent: #FFFFFF;
-  --accent-text: #1A5079;   /* pill text, 7.24 on sand, 7.96 on cream */
+  --accent-text: #1A5079;   /* links and pill text, 7.24 on sand, 7.96 on cream; under the pointer, a link in the text takes --heading-accent */
   --label: #624610;         /* gold, 7.44 on sand, 8.18 on cream */
   --label-on-deep: #EBD4A7; /* 8.04 on deep */
   --burgundy: #7A2230;      /* white on it 10.0; reading plan */
@@ -114,13 +114,15 @@
   --line-width: 1px;
   --blur: 14px;             /* softens the lake behind the search bar */
   --focus-width: 3px;
+  --focus-gap: 2px;         /* between a choice pill and its focus ring */
   --mark: 2px;
+  --icon: 1.25em;           /* an icon beside words grows with them */
 
   /* Shape, targets, motion */
   --radius-tight: 0.3125rem; /* an event inside a day */
   --radius: 0.5rem;
   --radius-pill: 999px; /* every button, and the search bar */
-  --radius-card: 1rem; /* cards and large pictures */
+  --radius-card: 1rem; /* cards, large pictures and pop-up windows */
   --target: 2.75rem; /* 44 minimum */
   --button: 3rem;    /* 48 */
   --duration: 200ms;
