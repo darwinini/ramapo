@@ -46,6 +46,20 @@
   document.querySelectorAll('a[href="#about"]').forEach((link) => link.addEventListener('click', () => { about.open = true; }));
   openAbout();
 
+  // Events leave by themselves the day after their last day (data-ends), by the date in New York.
+  // The first featured event still to come is the large one, so it does not also need its row
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/New_York' }); // 2026-12-27
+  document.querySelectorAll('[data-ends]').forEach((el) => { if (el.dataset.ends < today) el.remove(); });
+  const [feature, ...later] = document.querySelectorAll('.feature');
+  later.forEach((el) => el.remove());
+  const eventList = document.querySelector('.event-list');
+  if (feature) {
+    feature.hidden = false;
+    eventList.querySelectorAll('.event').forEach((row) => { if (row.href === feature.href) row.closest('li').remove(); });
+  }
+  if (!eventList.children.length) eventList.remove();
+  if (!document.querySelector('.feature, .event')) byId('events-line').textContent = 'New events will be posted here.';
+
   // Dialogs: the browser holds focus inside, closes on Escape and returns focus
   document.querySelectorAll('dialog').forEach((dialog) => {
     dialog.addEventListener('click', (e) => {

@@ -39,6 +39,8 @@ const missing = files.map((file) => file.split('?')[0]).filter((file) => !inGit.
 check('every local file is in git', files.length > 0 && !missing.length, missing.join(', '));
 check('styles and scripts carry their current version', stamped(root) === html
   && [...html.matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
+const undated = [...html.matchAll(/<a class="feature"[^>]*>|<li[^>]*><a class="event"/g)].filter((m) => !/data-ends="\d{4}-\d{2}-\d{2}"/.test(m[0]));
+check('every event has its last day', !undated.length, undated.join(', '));
 const unsafe = [...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
@@ -83,7 +85,7 @@ const madeUpStories = (site, photos, few) => {
   ];
 };
 
-const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false } = {}) => {
+const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false, now = '2026-12-22T17:00:00Z' } = {}) => {
   const tab = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
   const socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((done) => { socket.onopen = done; });
@@ -132,6 +134,9 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
   await send('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] });
   await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 700 });
   if (reduced) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  // A fixed day, so the checks do not change as events end
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const Real = Date; const gap = Real.parse('${now}') - Real.now();
+    window.Date = class extends Real { constructor(...given) { if (given.length) super(...given); else super(Real.now() + gap); } static now() { return Real.now() + gap; } }; }` });
   await send('Page.navigate', { url: home });
   await wait(1800);
   return { run, errors, asked, close: () => { socket.close(); return fetch('http://127.0.0.1:' + port + '/json/close/' + tab.id); } };
@@ -275,6 +280,36 @@ try {
     }
     check('no script errors' + at, !page.errors.length, page.errors.join(' | '));
     await page.close();
+  }
+
+  {
+    // Each event's last day, read from the page itself: still there late that evening in New York, gone the next day
+    const lastDays = [...new Set([...html.matchAll(/data-ends="([^"]+)"/g)].map((m) => m[1]))].sort();
+    const dayAfter = (day) => new Date(Date.parse(day) + 86400000).toISOString().slice(0, 10);
+    const seen = `(() => {
+      const rows = [...document.querySelectorAll('.event')];
+      const large = [...document.querySelectorAll('.feature')];
+      return {
+        ends: [...document.querySelectorAll('[data-ends]')].map((el) => el.dataset.ends),
+        large: large.map((el) => el.getAttribute('href') + (el.offsetHeight > 0 ? '' : ' unseen')),
+        twice: rows.some((row) => large.some((el) => el.href === row.href)),
+        line: document.getElementById('events-line').textContent,
+        fits: document.documentElement.scrollWidth <= innerWidth,
+      };
+    })()`;
+    const features = [...html.matchAll(/class="feature" data-ends="([^"]+)" href="([^"]+)"/g)];
+    for (const day of lastDays) {
+      for (const [time, gone] of [['T03:59:00Z', false], ['T12:00:00Z', true]]) {
+        const page = await openPage(port, 390, { now: dayAfter(day) + time });
+        const found = await page.run(seen);
+        const next = features.find((m) => (gone ? m[1] > day : m[1] >= day));
+        const right = found.ends.every((end) => (gone ? end > day : end >= day)) && (gone || found.ends.includes(day))
+          && found.large.join() === (next ? next[2] : '') && !found.twice && found.fits
+          && (found.line === 'New events will be posted here.') === !found.ends.length;
+        check('events ending ' + day + (gone ? ' are gone the next day, and the next one is large' : ' stay until midnight in New York'), right && !page.errors.length, JSON.stringify(found) + page.errors.join(' | '));
+        await page.close();
+      }
+    }
   }
 
   {

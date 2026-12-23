@@ -498,6 +498,7 @@ li[data-find], figure[data-find], details[data-find] { scroll-margin-top: calc(v
   .photos { grid-template-columns: 1fr 1fr; gap: var(--space-4); }
   .letter blockquote { font-size: var(--size-4); }
   .events { grid-template-columns: 2fr 3fr; }
+  .events > .feature:only-child { grid-column: 1 / -1; grid-template-columns: 2fr 3fr; gap: var(--space-5); align-items: start; }
   .news.is-few .carousel-controls { display: none; }
   .news-head { display: flex; align-items: flex-end; justify-content: space-between; column-gap: var(--space-4); margin-bottom: var(--space-4); }
   .news-head .section-head, .news .carousel-controls { margin-block: 0; }
