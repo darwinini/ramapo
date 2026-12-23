@@ -62,8 +62,11 @@
   --space-5: 2.5rem;
   --space-6: 4rem;
   --space-7: 6rem;
-  --margin-phone: 1.25rem;
-  --margin-wide: 2.5rem;
+  --margin-phone: min(1.25rem, 6.25vw); /* page margins stop growing with the text, so larger words get the room */
+  --margin-wide: min(2.5rem, 5.72vw);
+  --edge-tight: min(1rem, 5vw);  /* inside buttons, around windows */
+  --edge: min(1.5rem, 7.5vw);    /* inside windows */
+  --edge-wide: min(2.5rem, 12.5vw); /* a ministry's icon, and the room beside a close button */
   --column: 70rem;
   --letter: 46rem;
   --lede: 34rem;
@@ -74,6 +77,8 @@
   --day-fit: 0.044;         /* the calendar's text grows with a reader's text size only as far as a seventh of the screen allows; the list below grows in full */
   --day-event-fit: 0.0375;
   --day-event-fit-wide: 0.02;
+  --day-event-fit-desk: 0.0156; /* from 900px, with --day-edge: keeps "Christmas" whole inside a day at twice the text size */
+  --day-edge: min(0.5rem, 0.89vw);
   --day-gap-fit: 0.0125;
   --day-inset-fit: 0.005;
   --calendar-edge-fit: 0.0625;
@@ -85,14 +90,24 @@
   --event-words: 10rem;     /* least room for the words beside a flyer */
   --day-picture: 4.5rem;
   --dot: 0.75rem;
-  --header: 4.5rem;
-  --logo: 3rem;
+  /* The top bar grows with a reader's text size only as far as the screen allows: at 320px each is its usual size */
+  --header: min(4.5rem, 22.5vw);
+  --logo: min(3rem, 15vw);
+  --bar-edge: min(1.25rem, 6.25vw);
+  --bar-target: min(2.75rem, max(44px, 13.75vw));
+  --bar-icon: min(1.5rem, 7.5vw);
+  --bar-gap: min(0.5rem, 2.5vw);
   --hero: 35rem;
   --hero-wide: 44rem;
   --emblem: 9rem;
   --time-column: 8rem;
+  --column-least: 14rem;    /* least width of a worship time, ministry or footer column */
   --story-text: 16rem; /* room held under a story photo while it loads; measured 2026-12-14 */
   --hero-fit: 0.093;        /* hero heading per pixel of room: its longest phrase is 10.44em wide (measured 2026-12-22), kept 3% under */
+  --heading-fit: 0.16;      /* keeps "Experience" inside the margins on a 320px phone at twice the text size */
+  --title-fit: 0.095;       /* small headings beside an arrow or a close button, and news headlines: keeps "congregation" and "Christmas" whole on a 320px phone at twice the text size */
+  --email-fit: 0.085;       /* keeps "ramaposdachurch@" whole on a 320px phone */
+  --email-window-fit: 0.074; /* the same address inside the prayer window */
   --status-room: var(--space-6); /* two lines of the news status on narrow phones, rounded up to a scale step */
   --line-width: 1px;
   --blur: 14px;             /* softens the lake behind the search bar */
