@@ -130,7 +130,8 @@
     row.href = item.el.dataset.flyer ? item.el.getAttribute('href') : '#' + item.el.id;
     row.setAttribute('aria-label', [item.when, item.title, item.detail].filter(Boolean).join('. '));
     const copy = make('span', 'event-text');
-    if (item.when) copy.append(make('span', 'label tabular', item.when));
+    // The no-break space keeps "3:00 PM" on one line
+    if (item.when) copy.append(make('span', 'label tabular', item.when.replace(/ (?=[AP]M\b)/g, '\u00a0')));
     copy.append(makeTitle(item.title, terms), make('span', 'muted result-detail', item.detail));
     row.append(makePicture(item), copy);
     row.addEventListener('click', (e) => {
