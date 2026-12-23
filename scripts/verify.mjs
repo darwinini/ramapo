@@ -450,8 +450,17 @@ try {
       return document.getElementById('calendar-month').textContent === 'January 2027' && document.activeElement.getAttribute('aria-current') === 'true' && String(days) === '6,7,8,9,10,11,12,13,14,15,16';
     })()`));
     check('events page: days are easy to tap, no word is cut' + at, await page.run(`(() => {
-      const wide = [...document.querySelectorAll('a.day')].every((day) => { const box = day.getBoundingClientRect(); return box.width >= 36 && box.height >= 44; });
+      const wide = [...document.querySelectorAll('a.day')].every((day) => { const box = day.getBoundingClientRect(); return box.width >= 38 && box.height >= 44; });
       return wide && [...document.querySelectorAll('.day-event span')].every((word) => word.scrollWidth <= word.clientWidth + 1);
+    })()`));
+    check('events page: a day reached by keyboard wears a full ring, over the events that cross it; today is ringed' + at, await page.run(`(() => {
+      document.querySelector('a.day').focus({ focusVisible: true });
+      const ring = getComputedStyle(document.querySelector('a.day:focus-visible'), '::after');
+      const drawn = ring.content !== 'none' && ring.outlineStyle === 'solid' && parseFloat(ring.outlineWidth) >= 2 && +ring.zIndex > +getComputedStyle(document.querySelector('.day-event')).zIndex;
+      document.querySelector('[aria-label^="December 2026"]').click();
+      const ringed = getComputedStyle(document.querySelector('.is-today .day-number')).boxShadow !== 'none';
+      document.querySelector('[aria-label^="January 2027"]').click();
+      return drawn && ringed;
     })()`));
     check('events page: with text at twice its size, nothing is cut or runs off the screen' + at, await page.run(`(() => {
       document.documentElement.style.fontSize = '200%';

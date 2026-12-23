@@ -21,7 +21,7 @@
   --sky-line: #B3CFE3;
   --rose: #F9EBED;          /* music, under burgundy */
   --rose-line: #E3BFC5;
-  --hair: #E6DFD1;          /* the finest edge, on cards; decorative only */
+  --hair: #E6DFD1;          /* the finest edge, on cards and between the days of the calendar; decorative only */
   --veil: rgb(255 255 255 / 0.14); /* the chosen month, on deep blue */
   --line: #D9D0C0;          /* decorative hairline only */
   --control: #857B6A;       /* field borders, 3.55 on sand, 4.17 on the white field */
@@ -79,7 +79,6 @@
   --day-event-fit-wide: 0.02;
   --day-event-fit-desk: 0.0156; /* from 900px, with --day-edge: keeps "Christmas" whole inside a day at twice the text size */
   --day-edge: min(0.5rem, 0.89vw);
-  --day-gap-fit: 0.0125;
   --day-inset-fit: 0.005;
   --calendar-edge-fit: 0.0625;
   --calendar-edge-fit-wide: 0.0572;
@@ -119,7 +118,6 @@
   --icon: 1.25em;           /* an icon beside words grows with them */
 
   /* Shape, targets, motion */
-  --radius-tight: 0.3125rem; /* an event inside a day */
   --radius: 0.5rem;
   --radius-pill: 999px; /* every button, and the search bar */
   --radius-card: 1rem; /* cards, large pictures and pop-up windows */

@@ -305,7 +305,7 @@ main:focus, #prayer-result:focus { outline: none; }
 .section-head .pill { margin-top: var(--space-2); }
 .events-all { margin-top: var(--space-5); }
 .site-nav [aria-current] { color: var(--accent-text); font-weight: var(--weight-strong); }
-/* Styled after the calendar in the approved website editor (Darwin Garcia, 2026-12-23) */
+/* Colors and events after the calendar in the approved website editor; the month is one sheet, not its tiles (Darwin Garcia, 2026-12-23) */
 .events-top { padding-block: var(--space-5) var(--space-3); }
 .events-top .section-head { margin-bottom: var(--space-3); }
 /* Same pill at the usual size; when large text wraps the words, the corners stay clear of them */
@@ -337,15 +337,21 @@ main:focus, #prayer-result:focus { outline: none; }
 .kinds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); min-height: calc(var(--size-1) * var(--leading-body)); margin-block: var(--space-2) var(--space-4); }
 .kind { display: flex; align-items: start; gap: var(--space-2); font-size: var(--size-1); font-weight: var(--weight-medium); }
 .kind::before { content: ""; flex: none; margin-top: calc((1lh - var(--dot)) / 2); width: var(--dot); height: var(--dot); border-radius: var(--radius-pill); background: var(--tint); box-shadow: inset 0 0 0 var(--mark) var(--strong); }
-.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 min(var(--space-1), calc(100vw * var(--day-gap-fit))); min-height: var(--space-6); margin-bottom: var(--space-1); }
-.week-names { min-height: 0; margin-bottom: var(--space-2); color: var(--text-muted); font-size: min(var(--size-1), calc(100vw * var(--day-fit))); font-weight: var(--weight-medium); text-align: center; }
-.day { padding-top: var(--space-1); border-radius: var(--radius); background: var(--field); color: inherit; font-size: min(var(--size-1), calc(100vw * var(--day-fit))); text-align: center; text-decoration: none; transition: box-shadow var(--duration) var(--ease); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 var(--line-width); min-height: var(--space-6); border: solid var(--hair); border-width: var(--line-width) var(--line-width) 0; overflow: clip; }
+/* One sheet with rounded outer corners; each day draws the hairlines around itself, so the blanks before and after a month stay open */
+.week-names + .week { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.week:last-child { border-bottom-width: var(--line-width); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.week-names { min-height: 0; margin-bottom: var(--space-2); padding-inline: var(--line-width); border: 0; color: var(--text-muted); font-size: min(var(--size-1), calc(100vw * var(--day-fit))); font-weight: var(--weight-medium); text-align: center; }
+.day { padding-top: var(--space-1); background: var(--field); box-shadow: 0 0 0 var(--line-width) var(--hair); color: inherit; font-size: min(var(--size-1), calc(100vw * var(--day-fit))); text-align: center; text-decoration: none; transition: box-shadow var(--duration) var(--ease); }
 .day-number { display: inline-grid; place-items: center; width: min(100%, var(--space-4)); aspect-ratio: 1; border-radius: var(--radius-pill); }
-.day.is-past { background: var(--ground-alt); color: var(--text-muted); }
-.day.is-today { box-shadow: inset 0 0 0 var(--line-width) var(--label); }
-.is-today .day-number { background: var(--label-on-deep); font-weight: var(--weight-strong); }
-a.day:hover { box-shadow: inset 0 0 0 var(--line-width) var(--accent); }
-.day-event { z-index: 1; margin: 0 min(var(--mark), calc(100vw * var(--day-inset-fit))) var(--space-1); padding: var(--space-1) 0; border: var(--line-width) solid var(--edge); border-radius: var(--radius-tight); background: var(--tint); color: var(--text); font-size: min(var(--size-0), calc(100vw * var(--day-event-fit))); line-height: 1.3; text-align: center; text-decoration: none; pointer-events: none; }
+.day.is-past { background: none; color: var(--text-muted); }
+.is-today .day-number { background: var(--label-on-deep); box-shadow: inset 0 0 0 var(--line-width) var(--label); font-weight: var(--weight-strong); }
+a.day:hover { box-shadow: 0 0 0 var(--line-width) var(--hair), inset 0 0 0 var(--line-width) var(--accent); }
+/* The ring is drawn over the events that cross the day, and is rounded so the sheet's corners never cut it */
+a.day { position: relative; }
+a.day:focus-visible { outline: 0; }
+a.day:focus-visible::after { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: var(--radius-card); outline: var(--focus-width) solid var(--focus); outline-offset: calc(-1 * var(--focus-width)); pointer-events: none; }
+.day-event { z-index: 1; overflow: clip; margin: 0 min(var(--mark), calc(100vw * var(--day-inset-fit))) var(--space-1); padding: var(--space-1) 0; border: var(--line-width) solid var(--edge); border-radius: var(--radius); background: var(--tint); color: var(--text); font-size: min(var(--size-0), calc(100vw * var(--day-event-fit))); line-height: 1.3; text-align: center; text-decoration: none; pointer-events: none; }
 .day-event img, .day-time + .day-name { display: none; }
 .day-event.is-long { padding-inline: var(--space-1); text-align: left; }
 .day-time { display: block; color: var(--strong); font-weight: var(--weight-medium); }
@@ -633,15 +639,16 @@ li[data-find], figure[data-find], details[data-find] { scroll-margin-top: var(--
   .plan-intro { gap: var(--space-6); }
   .events-top .section-head { grid-template-columns: 1fr auto; align-items: end; }
   .events-top .pill { grid-area: 1 / 2 / span 2; margin-top: 0; }
-  .week { gap: 0 var(--day-edge); min-height: calc(var(--space-7) + var(--space-4)); margin-bottom: var(--space-2); }
+  .week { min-height: var(--space-7); }
   .week-names { min-height: 0; text-align: left; }
   .week-names span { padding-inline: calc(var(--day-edge) + var(--day-edge) / 2); white-space: nowrap; }
-  .day { padding: var(--space-2) var(--space-2) 0; text-align: left; }
+  .day { padding: var(--space-2) var(--day-edge) 0; text-align: left; }
+  .day:not(.is-today) .day-number { place-items: center start; padding-left: calc(var(--day-edge) / 2); } /* under the first letter of the weekday */
   .day-event, .day-event.is-long { min-height: var(--target); margin: 0 var(--day-edge) var(--space-2); padding: var(--space-2) var(--day-edge); font-size: min(var(--size-1), 100vw * var(--day-event-fit-desk)); text-align: left; pointer-events: auto; transition: box-shadow var(--duration) var(--ease); }
   .day-event.is-long { align-content: center; }
   .day-event:hover { box-shadow: 0 0 0 var(--line-width) var(--strong); }
   .day-event .day-name { display: block; }
-  .day-event img { display: block; border-radius: var(--radius-tight) var(--radius-tight) 0 0; width: calc(100% + 2 * var(--day-edge)); max-width: none; height: var(--day-picture); margin: calc(-1 * var(--space-2)) calc(-1 * var(--day-edge)) var(--space-2); object-fit: cover; }
+  .day-event img { display: block; width: calc(100% + 2 * var(--day-edge)); max-width: none; height: var(--day-picture); margin: calc(-1 * var(--space-2)) calc(-1 * var(--day-edge)) var(--space-2); object-fit: cover; }
   .month .event-list { grid-template-columns: 1fr 1fr; gap: var(--space-4); }
   .month .event { gap: var(--space-4); }
   .month .event img { width: var(--flyer); }
