@@ -24,6 +24,8 @@
   --scrim-strong: rgb(22 59 89 / 0.86); /* deep blue behind words on the lake */
   --scrim-low: rgb(22 59 89 / 0.78);  /* hero, behind the small words */
   --scrim-mid: rgb(22 59 89 / 0.54);  /* hero, behind the large heading */
+  --glass: rgb(22 59 89 / 0.5);     /* search bar on the lake, over the hero scrim */
+  --line-on-deep: rgb(255 255 255 / 0.8); /* fine border on the lake or on deep blue */
   --scrim-soft: rgb(22 59 89 / 0.64); /* About photo, top edge */
   --scrim-none: rgb(22 59 89 / 0);
   --backdrop: rgb(21 30 39 / 0.8);
@@ -71,6 +73,7 @@
   --hero-fit: 0.093;        /* hero heading per pixel of room: its longest phrase is 10.44em wide (measured 2026-12-22), kept 3% under */
   --status-room: var(--space-6); /* two lines of the news status on narrow phones, rounded up to a scale step */
   --line-width: 1px;
+  --blur: 14px;             /* softens the lake behind the search bar */
   --focus-width: 3px;
   --mark: 2px;
 
