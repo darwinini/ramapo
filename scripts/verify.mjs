@@ -54,7 +54,7 @@ const astray = [...gone.matchAll(/(?:href|src)="\.\/([^"?#]*)[^"#]*(?:#([^"]+))?
 check('the not-found page works at any address and its links lead somewhere', gone.includes('<base href="/">') && !astray.length, astray.map((m) => m[0]).join(', '));
 const moved = [...gone.matchAll(/^ +'([a-z0-9-]+)': '\.\/([^'#]*)(?:#([^']+))?',$/gm)];
 const stray = moved.filter(([, , file, id]) => (file && !existsSync(join(root, file))) || (id && !ids.includes(id)));
-check('every address of the old Wix site leads somewhere', moved.length === 18 && !stray.length, moved.length + ' found; ' + stray.map((m) => m[0].trim()).join(', '));
+check('every address of the old Wix site leads somewhere', moved.length === 17 && !stray.length, moved.length + ' found besides /donate; ' + stray.map((m) => m[0].trim()).join(', '));
 const chapters = [...resourcesHtml.matchAll(/data-day="([^"]+)"><a href="(https:\/\/m\.egwwritings\.org\/en\/book\/130\.\d+)"[^>]*><span class="label tabular">([^<]+)/g)];
 check('reading plan: 87 chapters, one a day from January 1, each with its own link', chapters.length === 87 && new Set(chapters.map((m) => m[2])).size === 87
   && chapters.every((m, i) => m[1] === new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10) && new Date(m[1]).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }) === m[3]));
@@ -105,6 +105,7 @@ for (const [name, to] of [['Events', './events.html'], ['Give', giving]]) {
 }
 const silent = menus.filter(([, menu]) => !/target="_blank" rel="noopener noreferrer">Give<span class="visually-hidden"> \(opens in a new tab\)</.test(menu)).map(([path]) => path);
 check('"Give" in the menu opens a new tab, and says so', !silent.length, silent.join(', '));
+check('page not found: "Give online" and the old address /donate go straight to the giving page', !!giving && gone.includes("'donate': '" + giving + "',") && new RegExp('href="' + giving + '" target="_blank" rel="noopener noreferrer">Give online [^]*?\\(opens in a new tab\\)</span></a>').test(gone));
 check('events page: each event is listed under its own month', !misfiled.length, misfiled.join(', '));
 const misdated = full.filter(([, starts, ends, , label], i) => {
   const [, month, first, lastMonth, last] = label.match(/([A-Z][a-z]{2}) (\d+)(?:–(?:([A-Z][a-z]{2}) )?(\d+))?/) || [];
@@ -180,6 +181,8 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
       if (url.pathname.includes('/wp-json/')) asked.push(url.searchParams.get('for'));
       if (blocked && url.pathname.endsWith(blocked)) send('Fetch.failRequest', { requestId, errorReason: 'Failed' });
       else if (request.url.startsWith(home)) send('Fetch.continueRequest', { requestId });
+      // A stand-in, so the checks never visit the real giving page
+      else if (request.url === giving) send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/html' }], body: btoa('<title>Giving</title>') });
       else if (offline) send('Fetch.failRequest', { requestId, errorReason: 'Failed' });
       else if (url.pathname === '/sample.webp') {
         send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'image/webp' }], body: readFileSync(join(root, 'assets/photo-table-800.webp')).toString('base64') });
@@ -547,9 +550,9 @@ try {
     })()`) && !page.errors.length, page.errors.join(' | '));
     await page.close();
   }
-  await Promise.all([['donate', '/#give'], ['Contact/', '/#find-us'], ['events/', '/events.html'], ['events-1/the-christmas-story', '/events.html'], ['constructor', '/constructor']].map(async ([from, to]) => {
+  await Promise.all([['donate', giving], ['Contact/', '/#find-us'], ['events/', '/events.html'], ['events-1/the-christmas-story', '/events.html'], ['constructor', '/constructor']].map(async ([from, to]) => {
     const page = await openPage(port, 390, { path: from });
-    const landed = await page.run('location.pathname + location.hash');
+    const landed = await page.run("(location.origin === '" + new URL(home).origin + "' ? '' : location.origin) + location.pathname + location.hash");
     check('the old address /' + from + ' ends at ' + to, landed === to && !page.errors.length, landed + ' ' + page.errors.join(' | '));
     await page.close();
   }));
@@ -721,22 +724,26 @@ try {
     check('events page: if the calendar script fails, the list moves up into its place', await broken.run(`new Promise((done) => setTimeout(() => done(document.querySelector('.month h2').getBoundingClientRect().top < 500), 3500))`));
     await broken.close();
     const linked = await openPage(port, 390, { path: '#prayer' });
-    check('a link to #prayer opens the form at its title; closing leads to the button, Back closes it but keeps a half-written request, and the link and search open it again', await linked.run(`(async () => {
+    const steps = await linked.run(`(async () => {
       const prayer = document.getElementById('prayer-dialog');
       // An event that never comes must fail the check, not hang it
       const soon = (start) => new Promise((done) => { setTimeout(done, 3000); start(done); });
       const close = () => soon((done) => { prayer.addEventListener('close', done, { once: true }); prayer.close(); });
       const follow = (go) => soon((done) => { addEventListener('hashchange', () => setTimeout(done), { once: true }); go(); });
       const inside = () => prayer.open && document.activeElement.id === 'prayer-title';
+      const focus = document.activeElement.id || document.activeElement.tagName;
       const arrived = inside() && !document.getElementById('prayer-form').hidden;
       await close();
       const dropped = location.hash === '' && document.activeElement.matches('#prayer [data-open-prayer]');
       // Without these, Back would leave the page and end the check without a name
-      if (!arrived || !dropped) return false;
+      if (!arrived || !dropped) return { arrived, dropped, focus };
       await follow(() => { location.hash = 'prayer'; });
       const again = inside();
+      // The close event comes a moment after the form closes; left over, it would upset the next step
+      const shut = soon((done) => prayer.addEventListener('close', done, { once: true }));
       await follow(() => history.back());
       const back = !prayer.open;
+      await shut;
       await follow(() => { location.hash = 'prayer'; });
       document.getElementById('prayer-text').value = 'half written';
       await follow(() => history.back());
@@ -749,8 +756,9 @@ try {
       await follow(() => document.querySelector('#search-results a[href="#prayer"]').click());
       const found = inside() && !document.getElementById('search-dialog').open;
       await close();
-      return again && back && kept && found;
-    })()`));
+      return { arrived, dropped, again, back, kept, found };
+    })()`);
+    check('a link to #prayer opens the form at its title; closing leads to the button, Back closes it but keeps a half-written request, and the link and search open it again', Object.values(steps).every((step) => step && step !== 'BODY'), JSON.stringify(steps));
     check('a link to #prayer: no script errors', !linked.errors.length, linked.errors.join(' | '));
     await linked.close();
     const down = await openPage(port, 1280, { offline: true });
