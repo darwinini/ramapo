@@ -16,12 +16,12 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=4d3004fe">
-  <link rel="stylesheet" href="./css/site.css?v=4d3004fe">
-  <script src="./js/shared.js?v=4d3004fe" defer></script>
-  <script src="./js/site.js?v=4d3004fe" defer></script>
-  <script src="./js/news.js?v=4d3004fe" defer></script>
-  <script src="./js/search.js?v=4d3004fe" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=6d9a0acd">
+  <link rel="stylesheet" href="./css/site.css?v=6d9a0acd">
+  <script src="./js/shared.js?v=6d9a0acd" defer></script>
+  <script src="./js/site.js?v=6d9a0acd" defer></script>
+  <script src="./js/news.js?v=6d9a0acd" defer></script>
+  <script src="./js/search.js?v=6d9a0acd" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -93,7 +93,7 @@
             <a class="button button-on-photo" href="#worship">Join us this Sabbath</a>
             <button type="button" class="search-bar" data-open-search aria-haspopup="dialog">
               <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-              <span>Search</span>
+              <span>Search<span class="search-hint"> events, worship times and ministries</span></span>
             </button>
           </div>
         </div>
@@ -374,7 +374,7 @@
   <dialog id="search-dialog" aria-label="Search">
     <form id="search-form" role="search">
       <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-      <input id="search-input" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-label="Search events, times, and ministries" placeholder="What are you looking for?" autofocus>
+      <input id="search-input" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-label="Search events, worship times and ministries" placeholder="What are you looking for?" autofocus>
       <button type="button" class="icon-button" data-close aria-label="Close search"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </form>
     <p id="search-status" class="visually-hidden" role="status"></p>
