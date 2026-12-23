@@ -97,6 +97,8 @@ const misfiled = eventsHtml.split('<section class="month"').slice(1).flatMap((pa
   const heading = part.match(/<h2[^>]*>([^<]+)/)[1];
   return [...part.matchAll(/data-starts="([^"]+)"/g)].filter((m) => say(m[1], { month: 'long', year: 'numeric' }) !== heading).map((m) => m[1] + ' under ' + heading);
 });
+const menuless = [['index.html', html], ['events.html', eventsHtml], ['resources.html', resourcesHtml]].filter(([, page]) => !/<li><a href="\.\/events\.html"[^>]*>Events<\/a><\/li>/.test(page)).map(([path]) => path);
+check('"Events" in the menu opens the events page, from every page', !menuless.length, menuless.join(', '));
 check('events page: each event is listed under its own month', !misfiled.length, misfiled.join(', '));
 const misdated = full.filter(([, starts, ends, , label], i) => {
   const [, month, first, lastMonth, last] = label.match(/([A-Z][a-z]{2}) (\d+)(?:–(?:([A-Z][a-z]{2}) )?(\d+))?/) || [];
