@@ -9,11 +9,12 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=7351f19a">
-  <link rel="stylesheet" href="./css/site.css?v=7351f19a">
-  <script src="./js/site.js?v=7351f19a" defer></script>
-  <script src="./js/news.js?v=7351f19a" defer></script>
-  <script src="./js/search.js?v=7351f19a" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=4d3004fe">
+  <link rel="stylesheet" href="./css/site.css?v=4d3004fe">
+  <script src="./js/shared.js?v=4d3004fe" defer></script>
+  <script src="./js/site.js?v=4d3004fe" defer></script>
+  <script src="./js/news.js?v=4d3004fe" defer></script>
+  <script src="./js/search.js?v=4d3004fe" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -57,7 +58,7 @@
           <li><a href="#events">Events</a></li>
           <li><a href="#news">News</a></li>
           <li><a href="#give">Give</a></li>
-          <li><a href="#bible-studies">Bible studies</a></li>
+          <li><a href="./resources.html">Resources</a></li>
           <li><a href="#ministries">Ministries</a></li>
           <li><a href="#about">About</a></li>
           <li><button type="button" data-open-prayer>Prayer request</button></li>
@@ -136,10 +137,11 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Upcoming events</h2>
-          <p class="muted">Choose an event to see its flyer.</p>
+          <p class="muted" id="events-line">Choose an event to see its flyer.</p>
         </div>
+        <!-- data-ends is an event's last day: js/shared.js takes it off the page the next day. The first .feature still to come is the large one -->
         <div class="events">
-          <a class="feature" href="./assets/flyers/christmas-carol-dec-26.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-carol-dec-26.webp" data-keys="navidad music singing carols caroling" data-flyer="Christmas Carol Service">
+          <a class="feature" data-ends="2026-12-26" href="./assets/flyers/christmas-carol-dec-26.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-carol-dec-26.webp" data-keys="navidad music singing carols caroling" data-flyer="Christmas Carol Service">
             <img src="./assets/flyers/christmas-carol-dec-26-800.webp" width="800" height="1132" loading="lazy" alt="">
             <span class="feature-text">
               <span class="label tabular">Saturday, Dec 26 · 3:00 PM</span>
@@ -147,24 +149,41 @@
               <span class="muted">Held off-site at The Sentinel of Rockland, 200 Rella Blvd, Montebello, with the Ramapo music groups.</span>
             </span>
           </a>
+          <a class="feature" data-ends="2027-01-02" href="./assets/flyers/fasting-prayer-2027.webp" data-find="Events" data-thumb="./assets/thumbs/fasting-prayer-2027.webp" data-keys="january enero ayuno oracion new year" data-flyer="Prayer &amp; Fasting Sabbath" hidden>
+            <img src="./assets/flyers/fasting-prayer-2027.webp" width="1080" height="1080" loading="lazy" alt="">
+            <span class="feature-text">
+              <span class="label tabular">Saturday, Jan 2 · 11:45 AM</span>
+              <span class="feature-title">Prayer &amp; Fasting Sabbath</span>
+              <span class="muted">Theme: United in Prayer</span>
+            </span>
+          </a>
+          <a class="feature" data-ends="2027-01-16" href="./assets/flyers/ten-days-of-prayer-2027.webp" data-find="Events" data-thumb="./assets/thumbs/ten-days-of-prayer-2027.webp" data-keys="january enero oracion diez dias" data-flyer="Ten Days of Prayer 2027" hidden>
+            <img src="./assets/flyers/ten-days-of-prayer-2027.webp" width="1008" height="1283" loading="lazy" alt="">
+            <span class="feature-text">
+              <span class="label tabular">Jan 6–16</span>
+              <span class="feature-title">Ten Days of Prayer 2027</span>
+              <span class="muted">Theme: All Things New</span>
+            </span>
+          </a>
           <ul class="event-list">
-            <li><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-calendar-2026.webp" data-keys="navidad december schedule new year" data-flyer="Christmas Events Calendar">
+            <li data-ends="2026-12-31"><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-find="Events" data-thumb="./assets/thumbs/christmas-calendar-2026.webp" data-keys="navidad december schedule new year" data-flyer="Christmas Events Calendar">
               <img src="./assets/thumbs/christmas-calendar-2026.webp" width="176" height="176" loading="lazy" alt="">
-              <span class="event-text"><span class="label tabular">Dec 5–31</span><span class="event-title">Christmas Events Calendar</span><span class="muted tabular">Christmas Program, Dec&nbsp;26, 11:45&nbsp;AM · End of Year Prayer, Dec&nbsp;31, 7:30&nbsp;PM</span></span>
+              <span class="event-text"><span class="label tabular">Dec 5–31</span><span class="event-title">Christmas Events Calendar</span><span class="muted tabular"><span data-ends="2026-12-26">Christmas Program, Dec&nbsp;26, 11:45&nbsp;AM · </span>End of Year Prayer, Dec&nbsp;31, 7:30&nbsp;PM</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
-            <li><a class="event" href="./assets/flyers/fasting-prayer-2027.webp" data-find="Events" data-thumb="./assets/thumbs/fasting-prayer-2027.webp" data-keys="january enero ayuno oracion new year" data-flyer="Prayer &amp; Fasting Sabbath">
+            <li data-ends="2027-01-02"><a class="event" href="./assets/flyers/fasting-prayer-2027.webp" data-find="Events" data-thumb="./assets/thumbs/fasting-prayer-2027.webp" data-keys="january enero ayuno oracion new year" data-flyer="Prayer &amp; Fasting Sabbath">
               <img src="./assets/thumbs/fasting-prayer-2027.webp" width="176" height="176" loading="lazy" alt="">
               <span class="event-text"><span class="label tabular">Jan 2</span><span class="event-title">Prayer &amp; Fasting Sabbath</span><span class="muted tabular">11:45 AM · Theme: United in Prayer</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
-            <li><a class="event" href="./assets/flyers/ten-days-of-prayer-2027.webp" data-find="Events" data-thumb="./assets/thumbs/ten-days-of-prayer-2027.webp" data-keys="january enero oracion diez dias" data-flyer="Ten Days of Prayer 2027">
+            <li data-ends="2027-01-16"><a class="event" href="./assets/flyers/ten-days-of-prayer-2027.webp" data-find="Events" data-thumb="./assets/thumbs/ten-days-of-prayer-2027.webp" data-keys="january enero oracion diez dias" data-flyer="Ten Days of Prayer 2027">
               <img src="./assets/thumbs/ten-days-of-prayer-2027.webp" width="176" height="176" loading="lazy" alt="">
               <span class="event-text"><span class="label tabular">Jan 6–16</span><span class="event-title">Ten Days of Prayer 2027</span><span class="muted">Theme: All Things New</span></span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a></li>
           </ul>
         </div>
+        <a class="pill events-all" href="./events.html">See the full calendar <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
       </div>
     </section>
 
@@ -228,7 +247,7 @@
       </div>
     </section>
 
-    <section id="bible-studies" class="section section-deep" aria-labelledby="studies-title" data-find="Church" data-icon="book" data-keys="bible studies learn scripture picture of god estudios biblia">
+    <section id="bible-studies" class="section section-deep" aria-labelledby="studies-title" data-find="Church" data-icon="book" data-keys="resources recursos reading plan desire of ages deseado bible studies learn scripture picture of god estudios biblia">
       <div class="wrap">
         <div class="studies-head">
           <div class="section-head">
@@ -271,6 +290,7 @@
             </div>
           </li>
         </ul>
+        <a class="pill events-all" href="./resources.html">See all resources <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
       </div>
     </section>
 

@@ -18,27 +18,6 @@
   const saveData = navigator.connection && navigator.connection.saveData;
   if (!saveData && window.matchMedia('(min-width: 700px) and (prefers-reduced-motion: no-preference)').matches) playVideo();
 
-  // Menu on phones and tablets
-  const menuButton = byId('menu-button');
-  const nav = byId('site-nav');
-  const setMenu = (open) => {
-    nav.classList.toggle('is-open', open);
-    menuButton.setAttribute('aria-expanded', String(open));
-  };
-  menuButton.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
-  nav.addEventListener('click', (e) => {
-    if (e.target.closest('a, button')) setMenu(false);
-  });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.site-header')) setMenu(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
-      setMenu(false);
-      menuButton.focus();
-    }
-  });
-
   // "About" folds away under the welcome letter; the menu, search and shared links open it
   const about = byId('about');
   const openAbout = () => { if (location.hash === '#about') about.open = true; };
@@ -46,53 +25,16 @@
   document.querySelectorAll('a[href="#about"]').forEach((link) => link.addEventListener('click', () => { about.open = true; }));
   openAbout();
 
-  // Dialogs: the browser holds focus inside, closes on Escape and returns focus
-  document.querySelectorAll('dialog').forEach((dialog) => {
-    dialog.addEventListener('click', (e) => {
-      const box = dialog.getBoundingClientRect();
-      const outside = e.target === dialog &&
-        (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
-      // A stray tap outside must not wipe a request someone is writing; Escape and the close button still work
-      const writing = [...dialog.querySelectorAll('textarea')].some((field) => !field.closest('[hidden]') && field.value.trim());
-      if ((outside && !writing) || e.target.closest('[data-close]')) dialog.close();
-    });
-  });
-
-  // Flyers: plain links to the image, opened in a dialog when scripts run
-  const flyerDialog = byId('flyer-dialog');
-  const flyerImage = byId('flyer-image');
-  const flyerError = byId('flyer-error');
-  const flyerFull = byId('flyer-full');
-  const flyerLoading = byId('flyer-loading');
-  const flyerLoaded = () => { flyerLoading.textContent = ''; };
-  flyerImage.addEventListener('load', flyerLoaded);
-  flyerImage.addEventListener('error', () => {
-    if (!flyerImage.getAttribute('src')) return;
-    flyerLoaded();
-    flyerImage.hidden = true;
-    flyerFull.hidden = true;
-    flyerError.hidden = false;
-  });
-  document.querySelectorAll('[data-flyer]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      flyerError.hidden = true;
-      flyerImage.hidden = false;
-      flyerFull.hidden = false;
-      flyerImage.removeAttribute('src');
-      flyerLoading.textContent = 'Loading the flyer…';
-      flyerImage.src = link.href;
-      if (flyerImage.complete && flyerImage.naturalWidth) flyerLoaded();
-      flyerImage.alt = link.dataset.flyer + ' flyer';
-      byId('flyer-title').textContent = link.dataset.flyer;
-      flyerFull.href = link.href;
-      // data-note corrects something printed wrong in the picture
-      byId('flyer-note').textContent = link.dataset.note || '';
-      byId('flyer-note').hidden = !link.dataset.note;
-      flyerDialog.showModal();
-    });
-  });
+  // The events that have ended are gone already (js/shared.js).
+  const [feature, ...later] = document.querySelectorAll('.feature');
+  later.forEach((el) => el.remove());
+  const eventList = document.querySelector('.event-list');
+  if (feature) {
+    feature.hidden = false;
+    if (eventList) eventList.querySelectorAll('.event').forEach((row) => { if (row.href === feature.href) row.closest('li').remove(); });
+  }
+  if (eventList && !eventList.children.length) eventList.remove();
+  if (!document.querySelector('.feature, .event')) byId('events-line').textContent = 'New events will be posted here.';
 
   // Carousels: the top of the page and the news. With one slide there is nothing to turn, so the arrows stay hidden.
   // Moves on every 8 seconds, only while on screen and nobody is reading, touching or tabbing through it

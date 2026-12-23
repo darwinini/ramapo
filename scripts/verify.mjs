@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
-import { stamped } from './stamp.mjs';
+import { PAGES, stamped } from './stamp.mjs';
 
 const root = resolve(process.argv[2] || join(import.meta.dirname, '..'));
 const chromePath = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -27,9 +27,23 @@ const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 check('ids are unique', new Set(ids).size === ids.length, ids.filter((id, i) => ids.indexOf(id) !== i).join(', '));
 const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== 'top' && !ids.includes(id));
 check('links within the page lead somewhere', !anchors.length, anchors.join(', '));
+const eventsHtml = readFileSync(join(root, 'events.html'), 'utf8');
+const resourcesHtml = readFileSync(join(root, 'resources.html'), 'utf8');
+const idsOf = (page) => [...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+for (const [name, page] of [['events page', eventsHtml], ['resources page', resourcesHtml]]) {
+  const own = idsOf(page);
+  check(name + ': ids are unique', new Set(own).size === own.length);
+  const lost = [...page.matchAll(/href="(\.\/)?#([^"]+)"/g)].filter(([, front, id]) => !id.startsWith('i-') && !(front ? ids : own).includes(id)).map((m) => m[0]);
+  check(name + ': links lead somewhere, here and on the front page', !lost.length, lost.join(', '));
+}
+const chapters = [...resourcesHtml.matchAll(/data-day="([^"]+)"><a href="(https:\/\/m\.egwwritings\.org\/en\/book\/130\.\d+)"[^>]*><span class="label tabular">([^<]+)/g)];
+check('reading plan: 87 chapters, one a day from January 1, each with its own link', chapters.length === 87 && new Set(chapters.map((m) => m[2])).size === 87
+  && chapters.every((m, i) => m[1] === new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10) && new Date(m[1]).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }) === m[3]));
+const studies = (page) => (page.split('<ul class="studies">')[1] || '').split('</ul>')[0].replace(/ data-[a-z]+="[^"]*"/g, '');
+check('Bible studies are the same on the front page and the resources page', studies(html).length > 1000 && studies(html) === studies(resourcesHtml));
 const css = readFileSync(join(root, 'css', 'site.css'), 'utf8');
 const files = [
-  ...[...html.matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"]+)"/g)].map((m) => m[1]),
+  ...[...(html + eventsHtml + resourcesHtml).matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"#][^"]*)"/g)].map((m) => m[1]),
   ...[...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((part) => part.trim().split(' ')[0].replace('./', ''))),
   ...[...css.matchAll(/url\("\.\.\/([^"]+)"\)/g)].map((m) => m[1]),
 ];
@@ -37,9 +51,42 @@ const files = [
 const inGit = new Set(spawnSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8' }).stdout.split('\n'));
 const missing = files.map((file) => file.split('?')[0]).filter((file) => !inGit.has(file));
 check('every local file is in git', files.length > 0 && !missing.length, missing.join(', '));
-check('styles and scripts carry their current version', stamped(root) === html
-  && [...html.matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
-const unsafe = [...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
+check('styles and scripts carry their current version', PAGES.every((name) => stamped(root, name) === readFileSync(join(root, name), 'utf8'))
+  && [...(html + eventsHtml + resourcesHtml).matchAll(/(?:href|src)=["']([^"']*\.(?:css|js)(?:\?[^"']*)?)["']/g)].every((m) => /\?v=\w{8}$/.test(m[1])), 'run npm run stamp');
+const undated = [...html.matchAll(/<a class="feature"[^>]*>|<li[^>]*><a class="event"/g)].filter((m) => !/data-ends="\d{4}-\d{2}-\d{2}"/.test(m[0]));
+check('every event has its last day', !undated.length, undated.join(', '));
+// A mistyped date would hide an event early, so it must match the words beside it and the order of the list
+const rows = [...html.matchAll(/<li data-ends="([^"]+)"><a class="event" href="([^"]+)"[\s\S]*?class="label tabular">([^<]+)</g)];
+const features = [...html.matchAll(/<a class="feature" data-ends="([^"]+)" href="([^"]+)"[^>]*>[\s\S]*?class="label tabular">([^<]+)</g)];
+const say = (ends, options) => new Date(ends + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+const wrong = [...rows, ...features].filter(([, ends, , label]) => {
+  const month = (label.match(/[A-Z][a-z]{2}(?= \d)/g) || []).pop();
+  const lastDay = (label.split(' · ')[0].match(/\d+/g) || []).pop();
+  const weekday = label.match(/^\w+day/);
+  return say(ends, { month: 'short', day: 'numeric' }) !== month + ' ' + lastDay || (weekday && say(ends, { weekday: 'long' }) !== weekday[0]);
+});
+check('each last day matches the date shown', !wrong.length && rows.length + features.length === [...html.matchAll(/class="(?:feature|event)"/g)].length, wrong.map((m) => m[1] + ' ' + m[3]).join(', '));
+const inOrder = (list) => list.every((m, i) => !i || list[i - 1][1] <= m[1]);
+check('events are in date order, and each hidden large one also has its row', inOrder(rows) && inOrder(features)
+  && features.every((m, i) => (i ? / hidden>/.test(m[0]) && rows.some((row) => row[1] === m[1] && row[2] === m[2]) : !/ hidden>/.test(m[0]))));
+// The events page is the full list, so everything on the front page must be there with the same last day.
+// The Christmas calendar is the one exception: its programs are listed one by one
+const full = [...eventsHtml.matchAll(/data-starts="([^"]+)" data-ends="([^"]+)"><a class="event" href="([^"]+)"[\s\S]*?class="label tabular">([^<]+)/g)];
+const absent = [...rows, ...features].filter((m) => !m[2].includes('christmas-calendar') && !full.some((e) => e[2] === m[1] && e[3] === m[2]));
+check('events page: has every event of the front page, with the same last day', full.length === [...eventsHtml.matchAll(/class="event"/g)].length && !absent.length, absent.map((m) => m[2]).join(', '));
+const misfiled = eventsHtml.split('<section class="month"').slice(1).flatMap((part) => {
+  const heading = part.match(/<h2[^>]*>([^<]+)/)[1];
+  return [...part.matchAll(/data-starts="([^"]+)"/g)].filter((m) => say(m[1], { month: 'long', year: 'numeric' }) !== heading).map((m) => m[1] + ' under ' + heading);
+});
+check('events page: each event is listed under its own month', !misfiled.length, misfiled.join(', '));
+const misdated = full.filter(([, starts, ends, , label], i) => {
+  const [, month, first, lastMonth, last] = label.match(/([A-Z][a-z]{2}) (\d+)(?:–(?:([A-Z][a-z]{2}) )?(\d+))?/) || [];
+  const weekday = label.match(/^\w+day/);
+  return say(starts, { month: 'short', day: 'numeric' }) !== month + ' ' + first || say(ends, { month: 'short', day: 'numeric' }) !== (lastMonth || month) + ' ' + (last || first) || starts > ends
+    || (weekday && say(starts, { weekday: 'long' }) !== weekday[0]) || (i && full[i - 1][1] > starts);
+});
+check('events page: dates match the words beside them, in order', !misdated.length, misdated.map((m) => m[4]).join(', '));
+const unsafe = [...(html + eventsHtml + resourcesHtml).matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
 // Page
@@ -83,7 +130,7 @@ const madeUpStories = (site, photos, few) => {
   ];
 };
 
-const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false } = {}) => {
+const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false, now = '2026-12-22T17:00:00Z', zone = '', path = '' } = {}) => {
   const tab = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
   const socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((done) => { socket.onopen = done; });
@@ -132,7 +179,11 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
   await send('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] });
   await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 700 });
   if (reduced) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await send('Page.navigate', { url: home });
+  if (zone) await send('Emulation.setTimezoneOverride', { timezoneId: zone });
+  // A fixed day, so the checks do not change as events end
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const Real = Date; const gap = Real.parse('${now}') - Real.now();
+    window.Date = class extends Real { constructor(...given) { if (given.length) super(...given); else super(Real.now() + gap); } static now() { return Real.now() + gap; } }; }` });
+  await send('Page.navigate', { url: home + path });
   await wait(1800);
   return { run, errors, asked, close: () => { socket.close(); return fetch('http://127.0.0.1:' + port + '/json/close/' + tab.id); } };
 };
@@ -254,9 +305,16 @@ try {
       })()`));
       check('publisher text cannot run code' + at, await page.run("!window.hacked && !document.querySelector('#news [onerror]')"));
       const before = await page.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' }); document.getElementById('news-track').scrollLeft");
-      await wait(9500);
+      // The timer is 8 seconds; a busy computer may run late
+      for (let i = 0; i < 36; i++) {
+        await wait(500);
+        if (await page.run("document.getElementById('news-track').scrollLeft") > before) break;
+      }
       check('story photos load' + at, await page.run("document.querySelector('#news .story img').naturalWidth > 0"));
-      check('news moves on by itself' + at, await page.run("document.getElementById('news-track').scrollLeft") > before);
+      check('news moves on by itself' + at, await page.run("document.getElementById('news-track').scrollLeft") > before, await page.run(`(() => {
+        const track = document.getElementById('news-track');
+        return JSON.stringify({ before: ${before}, now: track.scrollLeft, top: Math.round(track.getBoundingClientRect().top), hidden: document.hidden, hover: track.matches(':hover'), focus: document.activeElement.id, dialog: !!document.querySelector('dialog[open]'), loading: track.closest('[data-carousel]').hasAttribute('data-loading'), button: document.querySelector('#news [data-toggle]').getAttribute('aria-label') });
+      })()`));
       await page.run("document.querySelector('#news [data-next]').click()");
       await wait(1200);
       const stopped = await page.run("document.getElementById('news-track').scrollLeft");
@@ -274,6 +332,127 @@ try {
       })()`));
     }
     check('no script errors' + at, !page.errors.length, page.errors.join(' | '));
+    await page.close();
+  }
+
+  {
+    // Each event's last day, read from the page itself: still there late that evening in New York, gone the next day
+    const lastDays = [...new Set([...html.matchAll(/data-ends="([^"]+)"/g)].map((m) => m[1]))].sort();
+    const dayAfter = (day) => new Date(Date.parse(day) + 86400000).toISOString().slice(0, 10);
+    const seen = `(() => {
+      const rows = [...document.querySelectorAll('.event')];
+      const large = [...document.querySelectorAll('.feature')];
+      return {
+        ends: [...document.querySelectorAll('[data-ends]')].map((el) => el.dataset.ends),
+        large: large.map((el) => el.getAttribute('href') + (el.offsetHeight > 0 ? '' : ' unseen')),
+        twice: rows.some((row) => large.some((el) => el.href === row.href)),
+        line: document.getElementById('events-line').textContent,
+        fits: document.documentElement.scrollWidth <= innerWidth,
+      };
+    })()`;
+    for (const day of lastDays) {
+      // Midnight in New York is 04:00 or 05:00 UTC, by the season
+      const summer = new Date(day + 'T17:00:00Z').toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }) === '13';
+      const midnight = Date.parse(dayAfter(day) + (summer ? 'T04:00:00Z' : 'T05:00:00Z'));
+      // The visitor's own clock must not matter: Tokyo is hours ahead of New York, Honolulu hours behind
+      for (const [minute, gone, zone] of [[-1, false, 'Asia/Tokyo'], [1, true, 'Pacific/Honolulu']]) {
+        const page = await openPage(port, 390, { now: new Date(midnight + minute * 60000).toISOString(), zone });
+        const found = await page.run(seen);
+        const next = features.find((m) => (gone ? m[1] > day : m[1] >= day));
+        const right = found.ends.every((end) => (gone ? end > day : end >= day)) && (gone || found.ends.includes(day))
+          && found.large.join() === (next ? next[2] : '') && !found.twice && found.fits
+          && (found.line === 'New events will be posted here.') === !found.ends.length;
+        check('events ending ' + day + (gone ? ' are gone the next day, and the next one is large' : ' stay until midnight in New York'), right && !page.errors.length, JSON.stringify(found) + page.errors.join(' | '));
+        await page.close();
+      }
+    }
+  }
+
+  for (const width of [320, 390, 768, 1280]) {
+    const page = await openPage(port, width, { path: 'events.html' });
+    const at = ' at ' + width;
+    check('events page: no sideways scroll, no script errors' + at, await page.run('document.documentElement.scrollWidth <= innerWidth') && !page.errors.length, page.errors.join(' | '));
+    check('events page: the calendar opens on this month, with today marked' + at, await page.run(`document.getElementById('calendar-month').textContent === 'December 2026' && document.querySelector('.day.is-today').textContent === '22' && document.querySelectorAll('.day').length === 31`));
+    check('events page: every event shows on the calendar in its month, each day leads to its details' + at, await page.run(`(() => {
+      const seen = new Set();
+      let last = '';
+      while (last !== document.getElementById('calendar-month').textContent) {
+        last = document.getElementById('calendar-month').textContent;
+        document.querySelectorAll('.day-event').forEach((bar) => seen.add(bar.getAttribute('href')));
+        if ([...document.querySelectorAll('a.day')].some((day) => !document.querySelector(day.getAttribute('href')))) return false;
+        document.getElementById('month-after').click();
+      }
+      return last === 'December 2027' && document.getElementById('month-after').disabled && [...document.querySelectorAll('[data-starts]')].every((row) => seen.has('#' + row.id));
+    })()`));
+    check('events page: a month can be chosen; a long event covers all its days' + at, await page.run(`(() => {
+      document.querySelector('[aria-label^="January 2027"]').click();
+      const days = [...document.querySelectorAll('a.day')].map((day) => +day.textContent);
+      return document.getElementById('calendar-month').textContent === 'January 2027' && document.activeElement.getAttribute('aria-current') === 'true' && String(days) === '2,6,7,8,9,10,11,12,13,14,15,16';
+    })()`));
+    check('events page: days are easy to tap, no word is cut' + at, await page.run(`(() => {
+      const wide = [...document.querySelectorAll('a.day')].every((day) => { const box = day.getBoundingClientRect(); return box.width >= 36 && box.height >= 44; });
+      return wide && [...document.querySelectorAll('.day-event span')].every((word) => word.scrollWidth <= word.clientWidth + 1);
+    })()`));
+    check('events page: the menu and a flyer open' + at, await page.run(`(() => {
+      const menu = document.getElementById('menu-button');
+      const works = !menu.offsetHeight || (menu.click(), document.getElementById('site-nav').classList.contains('is-open'));
+      document.querySelector('.event').click();
+      const dialog = document.getElementById('flyer-dialog');
+      const open = dialog.open;
+      dialog.close();
+      return works && open;
+    })()`));
+    await page.close();
+  }
+  for (const [width, now, button, open, marked] of [[320, '2026-12-22T17:00:00Z', 'Read chapter 1', 1, 0], [390, '2027-02-12T17:00:00Z', 'Read today’s chapter', 1, 1], [768, '2027-03-28T17:00:00Z', 'Read today’s chapter', 1, 1], [1280, '2027-04-02T17:00:00Z', 'Read chapter 1', 3, 0]]) {
+    const page = await openPage(port, width, { path: 'resources.html', now });
+    const at = ' at ' + width + ' on ' + now.slice(0, 10);
+    check('resources page: no sideways scroll, no script errors' + at, await page.run('document.documentElement.scrollWidth <= innerWidth') && !page.errors.length, page.errors.join(' | '));
+    const found = await page.run(`({ button: document.getElementById('plan-today').firstChild.data, open: document.querySelectorAll('.plan-month[open]').length, marked: [...document.querySelectorAll('.is-today')].map((day) => day.dataset.day).join(), same: !document.querySelector('.is-today') || document.querySelector('.is-today a').href === document.getElementById('plan-today').href, shown: !document.querySelector('.is-today') || !!document.querySelector('.is-today').offsetHeight })`);
+    check('reading plan: the button and the marked day follow the date' + at, found.button === button && found.open === open && found.marked === (marked ? now.slice(0, 10) : '') && found.same && found.shown, JSON.stringify(found));
+    check('reading plan: a check mark counts and is kept' + at, await page.run(`(() => {
+      const box = document.querySelector('.plan-check input');
+      const was = document.getElementById('plan-count').textContent;
+      box.click();
+      const kept = localStorage.getItem('desire-of-ages-2027') === '["2027-01-01"]' && document.getElementById('plan-count').textContent === '1 of 87 chapters read.' && document.getElementById('plan-bar').value === 1;
+      box.click();
+      return kept && was === '0 of 87 chapters read.' && document.getElementById('plan-count').textContent === was;
+    })()`));
+    await page.close();
+  }
+  {
+    const page = await openPage(port, 390, { path: 'events.html#ten-days-of-prayer' });
+    check('events page: a link to one event opens its month; the arrow keeps its place', await page.run(`(() => {
+      const month = document.getElementById('calendar-month');
+      const opened = month.textContent;
+      const after = document.getElementById('month-after');
+      after.focus();
+      after.click();
+      return opened === 'January 2027' && month.textContent === 'February 2027' && document.activeElement === after;
+    })()`));
+    await page.close();
+  }
+  {
+    const first = await openPage(port, 390, { path: 'resources.html' });
+    await first.run("document.querySelector('.plan-check input').click()");
+    const second = await openPage(port, 390, { path: 'resources.html' });
+    check('reading plan: check marks are there on the next visit', await second.run("document.querySelector('.plan-check input').checked && document.getElementById('plan-count').textContent === '1 of 87 chapters read.'"));
+    check('reading plan: it says so when the browser cannot save the marks', await second.run(`(() => {
+      Storage.prototype.setItem = () => { throw new Error('full'); };
+      const before = document.getElementById('plan-kept').textContent;
+      document.querySelectorAll('.plan-check input')[1].click();
+      return before.includes('kept on this device') && document.getElementById('plan-kept').textContent.includes('not saving');
+    })()`));
+    await second.close();
+    await first.run("window.old = true; Date.prototype.toLocaleDateString = () => '2027-01-02'; document.dispatchEvent(new Event('visibilitychange'))");
+    await wait(1500);
+    check('reading plan: a page left open moves on to the new day', await first.run("!window.old && !!document.querySelector('.plan-check')"));
+    await first.close();
+  }
+  for (const [now, left, line] of [['2027-01-05T17:00:00Z', 1, false], ['2027-01-20T17:00:00Z', 0, true]]) {
+    const page = await openPage(port, 390, { path: 'events.html', now });
+    const found = await page.run(`({ rows: document.querySelectorAll('.event').length, months: document.querySelectorAll('.month').length, line: document.getElementById('events-line').textContent, month: document.getElementById('calendar-month').textContent })`);
+    check('events page: ended events are gone on ' + now.slice(0, 10), found.rows === left && found.months === left && (found.line === 'New events will be posted here.') === line && found.month === 'January 2027' && !page.errors.length, JSON.stringify(found) + page.errors.join(' | '));
     await page.close();
   }
 
