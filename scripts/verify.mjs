@@ -1,7 +1,7 @@
 // npm run verify: checks the files, then opens the page in headless Chrome. No packages, no network.
 // The news publishers are answered from made-up stories here, so a slow site of theirs cannot fail our check.
 // Optional: node scripts/verify.mjs <folder> checks another checkout of this site.
-// Optional: PART=small, large, pages or news opens only those pages, so the four can run side by side.
+// Optional: PART=small, large, pages, news or text opens only those pages, so the five can run side by side.
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { PAGES, stamped } from './stamp.mjs';
 const root = resolve(process.argv[2] || join(import.meta.dirname, '..'));
 const chromePath = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-const parts = ['small', 'large', 'pages', 'news'];
+const parts = ['small', 'large', 'pages', 'news', 'text'];
 const part = process.env.PART;
 if (part && !parts.includes(part)) throw new Error('PART is one of ' + parts.join(', '));
 const runs = (name) => !part || part === name;
@@ -510,6 +510,96 @@ try {
     check('events page: ended events are gone on ' + now.slice(0, 10), found.rows === left && found.months === months && (found.line === 'New events will be posted here.') === line && found.month === 'January 2027' && !page.errors.length, JSON.stringify(found) + page.errors.join(' | '));
     await page.close();
   }
+  }
+
+  // A reader who doubles the text size: nothing may run off the screen, into its margin or be cut, no word is broken
+  // in the middle, and the menu stays in reach. The news is loaded, and the menu, "About" and every window are opened
+  if (runs('text')) {
+    const measure = `((area) => {
+      const cut = [];
+      const words = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+      while (words.nextNode()) {
+        const node = words.currentNode;
+        const parent = node.parentElement;
+        // The strip of months is made to scroll sideways; a search result ends its one-line summary in "…"
+        if (!node.data.trim() || parent.closest('.visually-hidden, .skip-link, script, style, .month-strip') || getComputedStyle(parent).textOverflow === 'ellipsis' || (area === document.body && parent.closest('dialog'))) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const { left, right, width } = range.getBoundingClientRect();
+        if (!width) continue;
+        const label = node.data.trim().slice(0, 30);
+        for (const word of node.data.matchAll(/[\\p{L}\\p{N}’']+/gu)) {
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          if (new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size > 1) cut.push('broken: ' + word[0]);
+        }
+        const wrap = parent.closest('.wrap');
+        if (wrap && !parent.closest('[data-track], .site-nav')) {
+          const room = wrap.getBoundingClientRect();
+          const { paddingLeft, paddingRight } = getComputedStyle(wrap);
+          if (right > room.right - parseFloat(paddingRight) + 1 || left < room.left + parseFloat(paddingLeft) - 1) cut.push('in the margin: ' + label);
+        }
+        // Cards beyond the edge of a carousel are reached by its arrows; words inside each card must still fit the card
+        for (let box = parent; box && box !== document.documentElement && !box.matches('[data-track]'); box = box.parentElement) {
+          const edge = box.getBoundingClientRect();
+          if (getComputedStyle(box).overflowX !== 'visible' && (right > edge.right + 1 || left < edge.left - 1)) { cut.push('cut: ' + label); break; }
+        }
+      }
+      return cut;
+    })`;
+    for (const width of [320, 390, 700, 768, 900, 1100, 1280]) {
+      await Promise.all(PAGES.map(async (path) => {
+        const page = await openPage(port, width, { path, reduced: true });
+        const found = await page.run(`(async () => {
+          const measure = ${measure};
+          document.documentElement.style.fontSize = '200%';
+          const about = document.getElementById('about');
+          if (about) about.open = true;
+          // Long words that real headlines have used
+          const headline = document.querySelector('.story-title');
+          if (headline) headline.textContent = 'Thanksgiving Communities Congregation';
+          const menu = document.getElementById('menu-button');
+          const opens = !menu || !menu.offsetWidth || (menu.click(), document.getElementById('site-nav').offsetHeight > 0);
+          await new Promise((done) => setTimeout(done, 300));
+          const room = document.documentElement.clientWidth;
+          const problems = measure(document.body);
+          const off = [...document.querySelectorAll('.header-row > *, .news .carousel-controls button')].filter((el) => el.offsetWidth && el.getBoundingClientRect().right > room);
+          if (off.length) problems.push('off the screen: ' + off.map((el) => el.className).join(', '));
+          for (const opener of ['.event', '[data-open-prayer]', '[data-open-search]'].map((name) => document.querySelector(name)).filter(Boolean)) {
+            opener.click();
+            await new Promise((done) => setTimeout(done, 300));
+            const dialog = document.querySelector('dialog[open]');
+            if (!dialog) { problems.push('no window opened'); continue; }
+            if (dialog.scrollWidth > dialog.clientWidth) problems.push(dialog.id + ' is ' + (dialog.scrollWidth - dialog.clientWidth) + ' too wide');
+            const typing = dialog.querySelector('#search-input');
+            if (typing && typing.clientWidth < 5 * parseFloat(getComputedStyle(typing).fontSize)) problems.push('no room to type a search');
+            problems.push(...measure(dialog).map((problem) => dialog.id + ' ' + problem));
+            // The prayer window's second screen, shown once a request is written
+            const sent = dialog.querySelector('#prayer-result');
+            if (sent) {
+              document.getElementById('prayer-form').hidden = true;
+              sent.hidden = false;
+              problems.push(...measure(dialog).map((problem) => 'prayer sent ' + problem));
+            }
+            dialog.close();
+          }
+          return { over: document.documentElement.scrollWidth - room, opens, stories: document.querySelectorAll('.story').length, problems };
+        })()`);
+        const loaded = path !== 'index.html' || found.stories > 0;
+        check('text at twice its size: ' + path + ' and its windows fit, the top bar and menu included, at ' + width, found.over <= 0 && found.opens && loaded && !found.problems.length, JSON.stringify(found));
+        await page.close();
+      }));
+    }
+    for (const width of [320, 1280]) {
+      const page = await openPage(port, width, { path: '#ministry-kids', reduced: true, offline: true });
+      const found = await page.run(`(() => {
+        const bar = document.querySelector('.site-header').getBoundingClientRect().bottom;
+        const heading = document.querySelector('#ministries h2').getBoundingClientRect();
+        return { row: document.getElementById('ministry-kids').getBoundingClientRect().top - bar, headingTop: heading.top - bar, headingBottom: heading.bottom - bar };
+      })()`);
+      check('a link to a ministry stops with no heading half behind the top bar at ' + width, found.row >= 0 && found.row < 60 && (found.headingTop >= 0 || found.headingBottom <= 2), JSON.stringify(found));
+      await page.close();
+    }
   }
 
   if (runs('news')) {

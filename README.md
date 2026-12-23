@@ -8,7 +8,7 @@ TIER: 1 | OVERLAYS: none | STANDARD: 1.18
 
 Plain HTML, CSS and JavaScript. Nothing to install; the only step after editing `css/` or `js/` is `npm run stamp`.
 
-- `npm run verify` checks the files, then the page in headless Chrome. Needs Node 22 or later and Google Chrome. Run it before every pull request. To save time, run its four parts side by side (`PART=small`, `large`, `pages` and `news` before `node scripts/verify.mjs`); all four must pass.
+- `npm run verify` checks the files, then the page in headless Chrome. Needs Node 22 or later and Google Chrome. Run it before every pull request. To save time, run its five parts side by side (`PART=small`, `large`, `pages`, `news` and `text` before `node scripts/verify.mjs`); all five must pass.
 - `npm run stamp` after any change to `css/` or `js/`, so browsers fetch the new files together with the page.
 - Design decisions: `docs/design/brand-brief.md`. Colours, type and spacing: `css/tokens.css`.
 - Events: each one carries its last day as `data-ends="2027-01-16"` and leaves the page the next day, New York time. List events as rows, in date order. One that may take the large spot later also gets a hidden `.feature` above the rows; the first `.feature`, large today, needs no row. Without JavaScript nothing leaves by itself.
