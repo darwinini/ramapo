@@ -52,18 +52,34 @@
       button.querySelector('.icon-play').toggleAttribute('hidden', on);
       button.querySelector('.icon-pause').toggleAttribute('hidden', !on);
     };
+    const stepWidth = () => (track.children.length > 1 ? track.children[1].offsetLeft - track.children[0].offsetLeft : 0);
+    // While stories are still arriving, the last stop is the last story, not the empty cards after it
+    const lastStop = () => {
+      const empty = track.querySelectorAll(':scope > [aria-hidden]').length;
+      return Math.max(0, track.scrollWidth - track.clientWidth - empty * stepWidth());
+    };
     const move = (direction) => {
       if (track.children.length < 2) return;
-      const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+      const step = stepWidth();
       const page = step * Math.max(1, Math.round(track.clientWidth / step));
-      const end = track.scrollWidth - track.clientWidth;
+      const end = lastStop();
       const atEdge = direction > 0 ? track.scrollLeft >= end - 2 : track.scrollLeft <= 2;
-      const left = atEdge ? (direction > 0 ? 0 : end) : track.scrollLeft + direction * page;
+      const left = atEdge ? (direction > 0 ? 0 : end) : Math.min(end, track.scrollLeft + direction * page);
       track.scrollTo({ left, behavior: calm.matches ? 'auto' : 'smooth' });
     };
     // Choosing a direction or swiping means the visitor is in charge, so rotation stops
-    root.querySelector('[data-prev]').addEventListener('click', () => { setRotating(false); move(-1); });
-    root.querySelector('[data-next]').addEventListener('click', () => { setRotating(false); move(1); });
+    const arrows = [[root.querySelector('[data-prev]'), -1], [root.querySelector('[data-next]'), 1]];
+    arrows.forEach(([arrow, direction]) => arrow.addEventListener('click', () => {
+      if (arrow.getAttribute('aria-disabled') === 'true') return;
+      setRotating(false);
+      move(direction);
+    }));
+    // With everything already in view the arrows are dimmed. They stay focusable, so nobody loses their place when more stories arrive.
+    // After a swipe onto the empty cards they work, to lead back
+    const syncArrows = () => arrows.forEach(([arrow]) => arrow.setAttribute('aria-disabled', String(lastStop() <= 2 && track.scrollLeft <= 2)));
+    track.addEventListener('scroll', syncArrows, { passive: true });
+    new MutationObserver(syncArrows).observe(track, { childList: true, subtree: true, attributeFilter: ['aria-hidden'] });
+    new ResizeObserver(syncArrows).observe(track);
     button.addEventListener('click', () => setRotating(!rotating));
     track.addEventListener('touchstart', () => setRotating(false), { passive: true });
     track.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) setRotating(false); }, { passive: true });
@@ -86,6 +102,7 @@
       draw();
     }
     setRotating(rotating);
+    syncArrows();
     controls.hidden = false;
   });
 
