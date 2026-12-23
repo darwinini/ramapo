@@ -94,7 +94,7 @@ main:focus, #prayer-result:focus { outline: none; }
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: var(--weight-strong);
   text-align: left;
   text-decoration: underline;
@@ -102,7 +102,7 @@ main:focus, #prayer-result:focus { outline: none; }
   text-underline-offset: var(--space-1);
   transition: color var(--duration) var(--ease);
 }
-.text-link:hover { color: var(--accent-hover); }
+.text-link:hover, .inline-link:hover { color: var(--heading-accent); }
 .section-deep .text-link { color: inherit; }
 .pill {
   display: inline-flex;
@@ -124,8 +124,8 @@ main:focus, #prayer-result:focus { outline: none; }
 .pill:hover, .story:hover .pill { background: var(--accent); color: var(--on-accent); }
 .section-deep .text-link:hover { color: var(--label-on-deep); }
 .icon {
-  width: 1.25em;
-  height: 1.25em;
+  width: var(--icon);
+  height: var(--icon);
   flex: none;
   fill: none;
   stroke: currentColor;
@@ -193,7 +193,7 @@ main:focus, #prayer-result:focus { outline: none; }
   text-decoration: none;
   transition: color var(--duration) var(--ease);
 }
-.site-nav a:hover, .site-nav button:hover { color: var(--accent); }
+.site-nav a:hover, .site-nav button:hover { color: var(--accent-text); }
 
 /* Carousel: a row that scrolls sideways; js/site.js adds arrows and rotation */
 .track {
@@ -299,12 +299,12 @@ main:focus, #prayer-result:focus { outline: none; }
   line-height: var(--leading-tight);
   transition: color var(--duration) var(--ease);
 }
-.event:hover .event-title, .feature:hover .feature-title { color: var(--accent); }
+.event:hover .event-title, .feature:hover .feature-title { color: var(--accent-text); }
 
 /* The events page: a month calendar, then every event by month */
 .section-head .pill { margin-top: var(--space-2); }
 .events-all { margin-top: var(--space-5); }
-.site-nav [aria-current] { color: var(--accent); font-weight: var(--weight-strong); }
+.site-nav [aria-current] { color: var(--accent-text); font-weight: var(--weight-strong); }
 /* Styled after the calendar in the approved website editor (Darwin Garcia, 2026-12-23) */
 .events-top { padding-block: var(--space-5) var(--space-3); }
 .events-top .section-head { margin-bottom: var(--space-3); }
@@ -391,7 +391,7 @@ a.day:hover { box-shadow: inset 0 0 0 var(--line-width) var(--accent); }
 .plan-month li { display: flex; align-items: center; gap: var(--space-2); padding-right: var(--space-3); border-top: var(--line-width) solid var(--line); }
 .plan-month li:first-child { border-top: 0; }
 .plan-month a { display: grid; flex: 1; align-content: center; min-height: var(--space-6); padding: var(--space-2) 0 var(--space-2) var(--space-4); color: inherit; line-height: var(--leading-tight); text-decoration: none; }
-.plan-month a:hover .chapter-name { color: var(--accent); text-decoration: underline; text-underline-offset: var(--space-1); }
+.plan-month a:hover .chapter-name { color: var(--accent-text); text-decoration: underline; text-underline-offset: var(--space-1); }
 .plan-month .is-today a:hover .chapter-name { color: inherit; }
 .plan-month a:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
 .plan-month .label { color: var(--month); }
@@ -421,7 +421,7 @@ a.day:hover { box-shadow: inset 0 0 0 var(--line-width) var(--accent); }
 .story .label { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-3); }
 .story-title { display: -webkit-box; align-self: start; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-family: var(--font-display); font-size: min(var(--size-3), 100vw * var(--title-fit)); font-weight: var(--weight-regular); text-wrap: pretty; }
 .story-credit { color: var(--text-muted); font-size: var(--size-1); }
-.story:hover .story-title { color: var(--accent); }
+.story:hover .story-title { color: var(--accent-text); }
 .story-waiting { display: block; aspect-ratio: 3 / 2; margin-bottom: var(--story-text); border-radius: var(--radius-card); background: var(--line); }
 .news-sources { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
 .news.is-empty .news-track, .news:is(.is-empty, .is-single) .carousel-controls { display: none; }
@@ -487,7 +487,7 @@ dialog {
   padding: var(--edge);
   overflow-y: auto;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--ground);
   color: var(--text);
 }
@@ -522,11 +522,11 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4)
   font: inherit;
 }
 .error { color: var(--danger); }
-.inline-link { color: var(--accent); overflow-wrap: anywhere; }
+.inline-link { color: var(--accent-text); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: var(--space-1); }
 #prayer-result .inline-link { font-size: min(1em, 100vw * var(--email-window-fit)); }
 
 /* Prayer request: the lake above, the form below */
-#prayer-dialog { padding: 0; border-radius: var(--radius-card); }
+#prayer-dialog { padding: 0; }
 .prayer-head { padding: var(--edge); }
 .prayer-words { position: relative; z-index: 1; display: grid; gap: var(--space-1); padding-right: var(--edge-wide); }
 .prayer-words h2 { font-size: var(--size-4); }
@@ -542,7 +542,7 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4)
 .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .choices span { display: flex; align-items: center; min-height: var(--target); padding-inline: var(--space-3); border: var(--line-width) solid var(--control); border-radius: calc(var(--target) / 2); background: var(--field); transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease); }
 .choices input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.choices input:focus-visible + span { outline: var(--focus-width, 3px) solid var(--focus); outline-offset: 2px; }
+.choices input:focus-visible + span { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); }
 
 /* Search */
 .search-button { margin-left: auto; }
@@ -565,7 +565,7 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4)
 }
 .search-bar:hover { border-color: var(--text-on-deep); }
 .search-hint { display: none; }
-#search-dialog { width: min(var(--search), calc(100% - 2 * var(--edge-tight))); margin-top: var(--edge-tight); padding: 0; overflow: hidden; border-radius: var(--radius-card); }
+#search-dialog { width: min(var(--search), calc(100% - 2 * var(--edge-tight))); margin-top: var(--edge-tight); padding: 0; overflow: hidden; }
 #search-dialog[open] { display: flex; flex-direction: column; }
 #search-form { container: search-form / inline-size; display: flex; align-items: center; gap: var(--edge-tight); flex: none; padding: var(--space-2) var(--edge-tight); border-bottom: var(--line-width) solid var(--line); }
 #search-form:focus-within { border-bottom-color: var(--accent); box-shadow: inset 0 calc(-1 * var(--line-width)) 0 var(--accent); }
