@@ -74,10 +74,15 @@ check('events are in date order, and each hidden large one also has its row', in
 const full = [...eventsHtml.matchAll(/data-starts="([^"]+)" data-ends="([^"]+)"><a class="event" href="([^"]+)"[\s\S]*?class="label tabular">([^<]+)/g)];
 const absent = [...rows, ...features].filter((m) => !m[2].includes('christmas-calendar') && !full.some((e) => e[2] === m[1] && e[3] === m[2]));
 check('events page: has every event of the front page, with the same last day', full.length === [...eventsHtml.matchAll(/class="event"/g)].length && !absent.length, absent.map((m) => m[2]).join(', '));
+const misfiled = eventsHtml.split('<section class="month"').slice(1).flatMap((part) => {
+  const heading = part.match(/<h2[^>]*>([^<]+)/)[1];
+  return [...part.matchAll(/data-starts="([^"]+)"/g)].filter((m) => say(m[1], { month: 'long', year: 'numeric' }) !== heading).map((m) => m[1] + ' under ' + heading);
+});
+check('events page: each event is listed under its own month', !misfiled.length, misfiled.join(', '));
 const misdated = full.filter(([, starts, ends, , label], i) => {
-  const [, month, first, last] = label.match(/([A-Z][a-z]{2}) (\d+)(?:–(?:[A-Z][a-z]{2} )?(\d+))?/) || [];
+  const [, month, first, lastMonth, last] = label.match(/([A-Z][a-z]{2}) (\d+)(?:–(?:([A-Z][a-z]{2}) )?(\d+))?/) || [];
   const weekday = label.match(/^\w+day/);
-  return say(starts, { month: 'short', day: 'numeric' }) !== month + ' ' + first || say(ends, { day: 'numeric' }) !== (last || first) || starts > ends
+  return say(starts, { month: 'short', day: 'numeric' }) !== month + ' ' + first || say(ends, { month: 'short', day: 'numeric' }) !== (lastMonth || month) + ' ' + (last || first) || starts > ends
     || (weekday && say(starts, { weekday: 'long' }) !== weekday[0]) || (i && full[i - 1][1] > starts);
 });
 check('events page: dates match the words beside them, in order', !misdated.length, misdated.map((m) => m[4]).join(', '));
@@ -300,7 +305,11 @@ try {
       })()`));
       check('publisher text cannot run code' + at, await page.run("!window.hacked && !document.querySelector('#news [onerror]')"));
       const before = await page.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' }); document.getElementById('news-track').scrollLeft");
-      await wait(9500);
+      // The timer is 8 seconds; a busy computer may run late
+      for (let i = 0; i < 36; i++) {
+        await wait(500);
+        if (await page.run("document.getElementById('news-track').scrollLeft") > before) break;
+      }
       check('story photos load' + at, await page.run("document.querySelector('#news .story img').naturalWidth > 0"));
       check('news moves on by itself' + at, await page.run("document.getElementById('news-track').scrollLeft") > before);
       await page.run("document.querySelector('#news [data-next]').click()");
@@ -405,6 +414,18 @@ try {
       const kept = localStorage.getItem('desire-of-ages-2027') === '["2027-01-01"]' && document.getElementById('plan-count').textContent === '1 of 87 chapters read.' && document.getElementById('plan-bar').value === 1;
       box.click();
       return kept && was === '0 of 87 chapters read.' && document.getElementById('plan-count').textContent === was;
+    })()`));
+    await page.close();
+  }
+  {
+    const page = await openPage(port, 390, { path: 'events.html#ten-days-of-prayer' });
+    check('events page: a link to one event opens its month; the arrow keeps its place', await page.run(`(() => {
+      const month = document.getElementById('calendar-month');
+      const opened = month.textContent;
+      const after = document.getElementById('month-after');
+      after.focus();
+      after.click();
+      return opened === 'January 2027' && month.textContent === 'February 2027' && document.activeElement === after;
     })()`));
     await page.close();
   }

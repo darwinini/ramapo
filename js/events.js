@@ -31,7 +31,8 @@
   const months = [];
   for (let [y, m] = today.split('-').map(Number); y <= lastYear; m === 12 ? (y++, m = 1) : m++) months.push(y + '-' + pad(m));
   const inMonth = (month) => events.filter((e) => e.starts.slice(0, 7) <= month && e.ends.slice(0, 7) >= month);
-  let shown = months.find((month) => inMonth(month).length) || months[0];
+  const linked = events.find((e) => '#' + e.id === location.hash);
+  let shown = (linked && months.find((month) => month >= linked.starts.slice(0, 7))) || months.find((month) => inMonth(month).length) || months[0];
 
   const drawWeek = (first, length) => {
     const week = make('div', 'week');
@@ -52,7 +53,7 @@
       const tile = make(here.length ? 'a' : 'span', 'day' + (day(n) === today ? ' is-today' : '') + (day(n) < today ? ' is-past' : ''), String(n));
       if (here.length) {
         tile.href = '#' + here[0].id;
-        tile.setAttribute('aria-label', say(day(n), { weekday: 'long', month: 'long', day: 'numeric' }) + ': ' + here.map((e) => e.name).join(', '));
+        tile.setAttribute('aria-label', say(day(n), { weekday: 'long', month: 'long', day: 'numeric' }) + ': ' + here.map((e) => e.name + (e.time ? ' at ' + e.time : '')).join(', '));
       }
       tile.style.gridArea = '1 / ' + (n - first + 1) + ' / ' + (lanes.length + 3);
       week.append(tile);
@@ -68,7 +69,7 @@
       bar.style.gridColumn = columns;
       week.append(bar);
     });
-    week.style.gridTemplateRows = 'var(--space-5) repeat(' + lanes.length + ', auto) 1fr';
+    week.style.gridTemplateRows = 'var(--space-5) ' + 'auto '.repeat(lanes.length) + '1fr';
     return week;
   };
 
@@ -83,7 +84,7 @@
     const weeks = [];
     for (let n = first; n <= length; n += 7) weeks.push(drawWeek(n, length));
     byId('calendar-weeks').replaceChildren(names, ...weeks);
-    byId('calendar-note').textContent = inMonth(shown).length ? 'Choose an event to see its details.' : 'Nothing is planned yet for ' + say(shown + '-01', { month: 'long' }) + '.';
+    byId('calendar-note').textContent = inMonth(shown).length ? 'Choose an event to see its details.' : (shown === months[0] ? 'Nothing more is planned for ' : 'Nothing is planned yet for ') + say(shown + '-01', { month: 'long' }) + '.';
     byId('month-before').disabled = shown === months[0];
     byId('month-after').disabled = shown === months[months.length - 1];
     const strip = byId('month-strip');
@@ -102,7 +103,12 @@
     const current = strip.querySelector('[aria-current]');
     strip.scrollLeft = current.offsetLeft - strip.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
   };
-  const step = (by) => { shown = months[months.indexOf(shown) + by]; draw(); byId('calendar-month').focus({ preventScroll: true }); };
+  // The month's name is read out as it changes, so focus stays on the arrow until there is no further month
+  const step = (by) => {
+    shown = months[months.indexOf(shown) + by];
+    draw();
+    if (document.activeElement === document.body || document.activeElement.disabled) byId('calendar-month').focus({ preventScroll: true });
+  };
   byId('month-before').addEventListener('click', () => step(-1));
   byId('month-after').addEventListener('click', () => step(1));
   byId('calendar').hidden = false;
