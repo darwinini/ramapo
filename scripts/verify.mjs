@@ -552,6 +552,12 @@ try {
         const page = await openPage(port, width, { path, reduced: true });
         const found = await page.run(`(async () => {
           const measure = ${measure};
+          // At the usual size first: an arrow with no room beside the words must be gone, not on a line of its own
+          const astray = [...document.querySelectorAll('.month .event')].filter((card) => {
+            const box = card.getBoundingClientRect();
+            const arrow = card.querySelector('.icon').getBoundingClientRect();
+            return arrow.height && Math.abs(arrow.top + arrow.bottom - box.top - box.bottom) > 2;
+          }).length;
           document.documentElement.style.fontSize = '200%';
           const about = document.getElementById('about');
           if (about) about.open = true;
@@ -563,6 +569,14 @@ try {
           await new Promise((done) => setTimeout(done, 300));
           const room = document.documentElement.clientWidth;
           const problems = measure(document.body);
+          if (astray) problems.push('at the usual size, arrows not halfway down their card: ' + astray);
+          const size = (el) => parseFloat(getComputedStyle(el).fontSize);
+          const title = document.querySelector('h1');
+          if (size(title) <= size(document.querySelector('main p'))) problems.push('the page heading is no larger than the text: ' + size(title));
+          for (const card of document.querySelectorAll('.month .event')) {
+            const gap = card.querySelector('.event-text').getBoundingClientRect().top - card.querySelector('img').getBoundingClientRect().bottom;
+            if (gap >= 0 && Math.abs(gap - parseFloat(getComputedStyle(card).rowGap)) > 1) problems.push('uneven gap under a flyer: ' + Math.round(gap));
+          }
           const off = [...document.querySelectorAll('.header-row > *, .news .carousel-controls button')].filter((el) => el.offsetWidth && el.getBoundingClientRect().right > room);
           if (off.length) problems.push('off the screen: ' + off.map((el) => el.className).join(', '));
           for (const opener of ['.event', '[data-open-prayer]', '[data-open-search]'].map((name) => document.querySelector(name)).filter(Boolean)) {
