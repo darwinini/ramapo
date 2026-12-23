@@ -34,7 +34,7 @@ const lost = [...eventsHtml.matchAll(/href="(\.\/)?#([^"]+)"/g)].filter(([, fron
 check('events page: links lead somewhere, here and on the front page', !lost.length, lost.join(', '));
 const css = readFileSync(join(root, 'css', 'site.css'), 'utf8');
 const files = [
-  ...[...(html + eventsHtml).matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"]+)"/g)].map((m) => m[1]),
+  ...[...(html + eventsHtml).matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"#][^"]*)"/g)].map((m) => m[1]),
   ...[...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((part) => part.trim().split(' ')[0].replace('./', ''))),
   ...[...css.matchAll(/url\("\.\.\/([^"]+)"\)/g)].map((m) => m[1]),
 ];
