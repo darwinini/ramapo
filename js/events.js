@@ -90,7 +90,7 @@
     strip.replaceChildren(...months.map((month) => {
       const count = inMonth(month).length;
       const item = make('li', '');
-      const button = make('button', 'month-button', say(month + '-01', { month: 'short' }));
+      const button = make('button', 'month-button', say(month + '-01', month.endsWith('-01') ? { month: 'short', year: 'numeric' } : { month: 'short' }));
       button.type = 'button';
       button.append(make('small', '', count ? count + (count > 1 ? ' events' : ' event') : ''));
       button.setAttribute('aria-label', say(month + '-01', { month: 'long', year: 'numeric' }) + (count ? ', ' + count + (count > 1 ? ' events' : ' event') : ''));
