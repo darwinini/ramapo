@@ -720,6 +720,39 @@ try {
     const broken = await openPage(port, 390, { path: 'events.html', blocked: '/js/events.js' });
     check('events page: if the calendar script fails, the list moves up into its place', await broken.run(`new Promise((done) => setTimeout(() => done(document.querySelector('.month h2').getBoundingClientRect().top < 500), 3500))`));
     await broken.close();
+    const linked = await openPage(port, 390, { path: '#prayer' });
+    check('a link to #prayer opens the form at its title; closing leads to the button, Back closes it but keeps a half-written request, and the link and search open it again', await linked.run(`(async () => {
+      const prayer = document.getElementById('prayer-dialog');
+      // An event that never comes must fail the check, not hang it
+      const soon = (start) => new Promise((done) => { setTimeout(done, 3000); start(done); });
+      const close = () => soon((done) => { prayer.addEventListener('close', done, { once: true }); prayer.close(); });
+      const follow = (go) => soon((done) => { addEventListener('hashchange', () => setTimeout(done), { once: true }); go(); });
+      const inside = () => prayer.open && document.activeElement.id === 'prayer-title';
+      const arrived = inside() && !document.getElementById('prayer-form').hidden;
+      await close();
+      const dropped = location.hash === '' && document.activeElement.matches('#prayer [data-open-prayer]');
+      // Without these, Back would leave the page and end the check without a name
+      if (!arrived || !dropped) return false;
+      await follow(() => { location.hash = 'prayer'; });
+      const again = inside();
+      await follow(() => history.back());
+      const back = !prayer.open;
+      await follow(() => { location.hash = 'prayer'; });
+      document.getElementById('prayer-text').value = 'half written';
+      await follow(() => history.back());
+      const kept = prayer.open && document.getElementById('prayer-text').value === 'half written';
+      await close();
+      document.querySelector('[data-open-search]').click();
+      const input = document.getElementById('search-input');
+      input.value = 'prayer requests';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await follow(() => document.querySelector('#search-results a[href="#prayer"]').click());
+      const found = inside() && !document.getElementById('search-dialog').open;
+      await close();
+      return again && back && kept && found;
+    })()`));
+    check('a link to #prayer: no script errors', !linked.errors.length, linked.errors.join(' | '));
+    await linked.close();
     const down = await openPage(port, 1280, { offline: true });
     check('publishers down: links stay, empty carousel goes', await down.run("getComputedStyle(document.getElementById('news-track')).display === 'none' && document.querySelectorAll('.news-sources a').length === 3"));
     check('publishers down: the page says so', await down.run("document.getElementById('news-status').textContent.includes('could not load')"));

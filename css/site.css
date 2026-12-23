@@ -40,7 +40,7 @@ h3 { font-size: var(--size-3); font-weight: var(--weight-strong); line-height: v
 p { max-width: var(--measure); text-wrap: pretty; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--space-1); }
-main:focus, #prayer-result:focus { outline: none; }
+main:focus, #prayer-title:focus, #prayer-result:focus { outline: none; }
 [hidden] { display: none !important; }
 
 /* Layout */
