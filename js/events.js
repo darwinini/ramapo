@@ -5,6 +5,8 @@
   const today = document.documentElement.dataset.today;
   const pad = (n) => String(n).padStart(2, '0');
   const say = (day, options) => new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+  // What each color in the calendar means. The colors are in css/site.css, under data-kind
+  const KINDS = { music: 'Music and special programs', worship: 'Worship and prayer' };
   const make = (tag, className, content = '') => {
     const el = document.createElement(tag);
     el.className = className;
@@ -18,6 +20,8 @@
     id: row.id,
     starts: row.dataset.starts,
     ends: row.dataset.ends,
+    kind: row.dataset.kind,
+    picture: row.dataset.picture,
     name: row.querySelector('.event-title').textContent,
     time: (row.querySelector('[data-time]') || { textContent: '' }).textContent,
   }));
@@ -50,7 +54,8 @@
     });
     for (let n = from; n <= to; n++) {
       const here = inMonth(shown).filter((e) => e.starts <= day(n) && e.ends >= day(n));
-      const tile = make(here.length ? 'a' : 'span', 'day' + (day(n) === today ? ' is-today' : '') + (day(n) < today ? ' is-past' : ''), String(n));
+      const tile = make(here.length ? 'a' : 'span', 'day' + (day(n) === today ? ' is-today' : '') + (day(n) < today ? ' is-past' : ''));
+      tile.append(make('span', 'day-number', String(n)));
       if (here.length) {
         tile.href = '#' + here[0].id;
         tile.setAttribute('aria-label', say(day(n), { weekday: 'long', month: 'long', day: 'numeric' }) + ': ' + here.map((e) => e.name + (e.time ? ' at ' + e.time : '')).join(', '));
@@ -61,8 +66,16 @@
     bars.forEach(({ e, lane, columns }) => {
       const bar = make('a', 'day-event' + (e.ends > e.starts ? ' is-long' : ''));
       bar.href = '#' + e.id;
+      bar.dataset.kind = e.kind;
       bar.tabIndex = -1; // the day itself is the keyboard's way in
       bar.setAttribute('aria-hidden', 'true');
+      if (e.picture) {
+        const picture = make('img', '');
+        picture.loading = 'lazy'; // phones hide it, so they never fetch it
+        picture.src = e.picture;
+        picture.alt = '';
+        bar.append(picture);
+      }
       if (e.time) bar.append(make('span', 'day-time', e.time));
       bar.append(make('span', 'day-name', e.name));
       bar.style.gridRow = lane + 2;
@@ -84,6 +97,11 @@
     const weeks = [];
     for (let n = first; n <= length; n += 7) weeks.push(drawWeek(n, length));
     byId('calendar-weeks').replaceChildren(names, ...weeks);
+    byId('calendar-kinds').replaceChildren(...Object.entries(KINDS).filter(([kind]) => inMonth(shown).some((e) => e.kind === kind)).map(([kind, name]) => {
+      const item = make('li', 'kind', name);
+      item.dataset.kind = kind;
+      return item;
+    }));
     byId('calendar-note').textContent = inMonth(shown).length ? 'Choose an event or a marked day to see its details.' : (shown === months[0] ? 'Nothing more is planned for ' : 'Nothing is planned yet for ') + say(shown + '-01', { month: 'long' }) + '.';
     byId('month-before').disabled = shown === months[0];
     byId('month-after').disabled = shown === months[months.length - 1];
@@ -112,6 +130,6 @@
   };
   byId('month-before').addEventListener('click', () => step(-1));
   byId('month-after').addEventListener('click', () => step(1));
-  byId('calendar').hidden = false;
+  byId('calendar').hidden = byId('month-strip').hidden = false;
   draw();
 })();

@@ -62,7 +62,7 @@ const studies = (page) => (page.split('<ul class="studies">')[1] || '').split('<
 check('Bible studies are the same on the front page and the resources page', studies(html).length > 1000 && studies(html) === studies(resourcesHtml));
 const css = readFileSync(join(root, 'css', 'site.css'), 'utf8');
 const files = [
-  ...[...(html + eventsHtml + resourcesHtml).matchAll(/(?:src|href|poster|data-thumb|data-full)="\.\/([^"#][^"]*)"/g)].map((m) => m[1]),
+  ...[...(html + eventsHtml + resourcesHtml).matchAll(/(?:src|href|poster|data-thumb|data-full|data-picture)="\.\/([^"#][^"]*)"/g)].map((m) => m[1]),
   ...[...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((part) => part.trim().split(' ')[0].replace('./', ''))),
   ...[...css.matchAll(/url\("\.\.\/([^"]+)"\)/g)].map((m) => m[1]),
 ];
@@ -90,7 +90,7 @@ check('events are in date order, and each hidden large one also has its row', in
   && features.every((m, i) => (i ? / hidden>/.test(m[0]) && rows.some((row) => row[1] === m[1] && row[2] === m[2]) : !/ hidden>/.test(m[0]))));
 // The events page is the full list, so everything on the front page must be there with the same last day.
 // The Christmas calendar is the one exception: its programs are listed one by one
-const full = [...eventsHtml.matchAll(/data-starts="([^"]+)" data-ends="([^"]+)"><a class="event" href="([^"]+)"[\s\S]*?class="label tabular">([^<]+)/g)];
+const full = [...eventsHtml.replace(/<span class="nowrap">([^<]+)<\/span>/g, '$1').matchAll(/data-starts="([^"]+)" data-ends="([^"]+)"><a class="event" href="([^"]+)"[\s\S]*?class="label tabular">([^<]+)/g)];
 const absent = [...rows, ...features].filter((m) => !m[2].includes('christmas-calendar') && !full.some((e) => e[2] === m[1] && e[3] === m[2]));
 check('events page: has every event of the front page, with the same last day', full.length === [...eventsHtml.matchAll(/class="event"/g)].length && !absent.length, absent.map((m) => m[2]).join(', '));
 const misfiled = eventsHtml.split('<section class="month"').slice(1).flatMap((part) => {
@@ -105,6 +105,10 @@ const misdated = full.filter(([, starts, ends, , label], i) => {
     || (weekday && say(starts, { weekday: 'long' }) !== weekday[0]) || (i && full[i - 1][1] > starts);
 });
 check('events page: dates match the words beside them, in order', !misdated.length, misdated.map((m) => m[4]).join(', '));
+const kindsUsed = [...eventsHtml.matchAll(/<li id="[^"]+" data-kind="([^"]+)"/g)].map((m) => m[1]);
+const kindNames = readFileSync(join(root, 'js/events.js'), 'utf8').match(/const KINDS = \{(.*)\}/)?.[1] ?? '';
+const siteCss = readFileSync(join(root, 'css/site.css'), 'utf8');
+check('events page: every event has a kind with a name, and every kind but worship, the default, has its own color', kindsUsed.length > 0 && kindsUsed.length === full.length && kindsUsed.every((kind) => kindNames.includes(kind + ':') && (kind === 'worship' || siteCss.includes(`[data-kind="${kind}"] {`))));
 const unsafe = [...(html + eventsHtml + resourcesHtml).matchAll(/<a [^>]*target="_blank"[^>]*>/g)].filter((m) => !m[0].includes('noopener'));
 check('new-tab links are safe', !unsafe.length);
 
@@ -149,7 +153,7 @@ const madeUpStories = (site, photos, few) => {
   ];
 };
 
-const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false, now = '2026-12-22T17:00:00Z', zone = '', path = '' } = {}) => {
+const openPage = async (port, width, { reduced = false, offline = false, oneDown = false, single = false, slow = false, blocked = '', now = '2026-12-22T17:00:00Z', zone = '', path = '' } = {}) => {
   const tab = await (await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' })).json();
   const socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((done) => { socket.onopen = done; });
@@ -166,7 +170,8 @@ const openPage = async (port, width, { reduced = false, offline = false, oneDown
       const { requestId, request } = message.params;
       const url = new URL(request.url);
       if (url.pathname.includes('/wp-json/')) asked.push(url.searchParams.get('for'));
-      if (request.url.startsWith(home)) send('Fetch.continueRequest', { requestId });
+      if (blocked && url.pathname.endsWith(blocked)) send('Fetch.failRequest', { requestId, errorReason: 'Failed' });
+      else if (request.url.startsWith(home)) send('Fetch.continueRequest', { requestId });
       else if (offline) send('Fetch.failRequest', { requestId, errorReason: 'Failed' });
       else if (url.pathname === '/sample.webp') {
         send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'image/webp' }], body: readFileSync(join(root, 'assets/photo-table-800.webp')).toString('base64') });
@@ -404,6 +409,14 @@ try {
       }
       return last === 'December 2027' && document.getElementById('month-after').disabled && [...document.querySelectorAll('[data-starts]')].every((row) => seen.has('#' + row.id));
     })()`));
+    check('events page: the colors are explained, and each event wears the color of its kind' + at, await page.run(`(() => {
+      document.querySelector('[aria-label^="December 2026"]').click();
+      const bars = [...document.querySelectorAll('.day-event')];
+      const kinds = [...document.querySelectorAll('#calendar-kinds .kind')];
+      const tint = (el) => getComputedStyle(el).getPropertyValue('--tint').trim();
+      return kinds.length === new Set(bars.map((bar) => bar.dataset.kind)).size && new Set(kinds.map(tint)).size === kinds.length
+        && bars.every((bar) => bar.dataset.kind === document.querySelector(bar.getAttribute('href')).dataset.kind && kinds.some((kind) => kind.dataset.kind === bar.dataset.kind && tint(kind) === tint(bar)));
+    })()`));
     check('events page: a month can be chosen; a long event covers all its days' + at, await page.run(`(() => {
       document.querySelector('[aria-label^="January 2027"]').click();
       const days = [...document.querySelectorAll('a.day')].map((day) => +day.textContent);
@@ -412,6 +425,13 @@ try {
     check('events page: days are easy to tap, no word is cut' + at, await page.run(`(() => {
       const wide = [...document.querySelectorAll('a.day')].every((day) => { const box = day.getBoundingClientRect(); return box.width >= 36 && box.height >= 44; });
       return wide && [...document.querySelectorAll('.day-event span')].every((word) => word.scrollWidth <= word.clientWidth + 1);
+    })()`));
+    check('events page: with text at twice its size, nothing is cut or runs off the screen' + at, await page.run(`(() => {
+      document.documentElement.style.fontSize = '200%';
+      const fits = [...document.querySelectorAll('.events-top h1, .calendar-head h2, .calendar-head button, .week-names span, #calendar-kinds li, .day, .day-event, .day-event span, .month .event, .month .event-text')].every((el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth);
+      const heading = parseFloat(getComputedStyle(document.querySelector('.calendar-head h2')).fontSize);
+      document.documentElement.style.fontSize = '';
+      return fits && heading >= 28;
     })()`));
     check('events page: the menu and a flyer open' + at, await page.run(`(() => {
       const menu = document.getElementById('menu-button');
@@ -527,6 +547,9 @@ try {
     check('one publisher down: three stories, no arrows, and the page says so', await partial.run("document.querySelectorAll('#news .story').length === 3 && getComputedStyle(document.querySelector('#news [data-controls]')).display === 'none' && document.getElementById('news-status').textContent.includes('could not load stories from the Atlantic Union Gleaner')"));
     check('one publisher down: no script errors', !partial.errors.length, partial.errors.join(' | '));
     await partial.close();
+    const broken = await openPage(port, 390, { path: 'events.html', blocked: '/js/events.js' });
+    check('events page: if the calendar script fails, the list moves up into its place', await broken.run(`new Promise((done) => setTimeout(() => done(document.querySelector('.month h2').getBoundingClientRect().top < 500), 3500))`));
+    await broken.close();
     const down = await openPage(port, 1280, { offline: true });
     check('publishers down: links stay, empty carousel goes', await down.run("getComputedStyle(document.getElementById('news-track')).display === 'none' && document.querySelectorAll('.news-sources a').length === 3"));
     check('publishers down: the page says so', await down.run("document.getElementById('news-status').textContent.includes('could not load')"));
