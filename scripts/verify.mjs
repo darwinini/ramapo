@@ -268,6 +268,20 @@ try {
       document.getElementById('search-dialog').close();
       return found[0] >= 3 && found[1] >= 1;
     })()`));
+    const cutTimes = await page.run(`(() => {
+      document.querySelector('[data-open-search]').click();
+      const labels = [...document.querySelectorAll('#search-results .label')];
+      const cut = labels.filter((label) => [...label.firstChild.data.matchAll(/\\d+(:\\d\\d)?\\s[AP]M/g)].some((time) => {
+        const range = document.createRange();
+        range.setStart(label.firstChild, time.index);
+        range.setEnd(label.firstChild, time.index + time[0].length);
+        return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1;
+      }));
+      const timed = labels.filter((label) => /[AP]M/.test(label.textContent)).length;
+      document.getElementById('search-dialog').close();
+      return timed ? cut.map((label) => label.textContent).join(', ') : 'no times found';
+    })()`);
+    check('search keeps each time on one line' + at, !cutTimes, cutTimes);
     check('the flyer correction shows on its own flyer only, a tap outside keeps a half-written prayer request, and the request reaches the email' + at, await page.run(`(async () => {
       const flyer = document.getElementById('flyer-dialog');
       const note = document.getElementById('flyer-note');
@@ -468,6 +482,8 @@ try {
       const wide = [...document.querySelectorAll('a.day')].every((day) => { const box = day.getBoundingClientRect(); return box.width >= 38 && box.height >= 44; });
       return wide && [...document.querySelectorAll('.day-event span')].every((word) => word.scrollWidth <= word.clientWidth + 1);
     })()`));
+    // Safari hyphenates names with capitals, such as "Pro-gram", where the whole word fits on the next line. Chrome does not, so this looks for the setting
+    check('events page: event names are not hyphenated' + at, await page.run("(() => { const names = [...document.querySelectorAll('.day-event span')]; return names.length > 0 && names.every((name) => getComputedStyle(name).hyphens !== 'auto'); })()"));
     check('events page: a day reached by keyboard wears a full ring, over the events that cross it; today is ringed' + at, await page.run(`(() => {
       document.querySelector('a.day').focus({ focusVisible: true });
       const ring = getComputedStyle(document.querySelector('a.day:focus-visible'), '::after');
@@ -710,6 +726,45 @@ try {
       check('one publisher slow: no script errors' + where, !slow.errors.length, slow.errors.join(' | '));
       await slow.close();
     }
+    // On a wide screen the first three stories fill the view, so the arrows are dimmed and a press leaves the rotation alone
+    const early = await openPage(port, 1280, { slow: true });
+    const arrows = "[...document.querySelectorAll('#news [data-prev], #news [data-next]')]";
+    const dimmed = arrows + ".map((arrow) => arrow.getAttribute('aria-disabled') + ' ' + (getComputedStyle(arrow.querySelector('.icon')).opacity < 1)).join()";
+    const pressed = await early.run(`(() => {
+      ${arrows}.forEach((arrow) => arrow.click());
+      return ${dimmed} + ' ' + document.getElementById('news-track').scrollLeft + ' ' + document.querySelector('#news [data-toggle]').getAttribute('aria-label').split(' ')[0];
+    })()`);
+    check('one publisher slow: on a wide screen the arrows wait, dimmed, and a press does not stop the rotation', pressed === 'true true,true true 0 Pause', pressed);
+    const back = await early.run(`(async () => {
+      const track = document.getElementById('news-track');
+      const nextFrames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const ends = [];
+      for (const arrow of ${arrows}) {
+        track.scrollTo({ left: track.scrollWidth, behavior: 'instant' });
+        await nextFrames();
+        const from = track.scrollLeft;
+        arrow.click();
+        for (let i = 0; i < 40 && track.scrollLeft > 2; i++) await new Promise((done) => setTimeout(done, 50));
+        ends.push(from > 100 && track.scrollLeft <= 2);
+      }
+      return document.getElementById('news').hasAttribute('data-loading') + ' ' + ends.join();
+    })()`);
+    check('one publisher slow: after a swipe onto the empty cards, both arrows lead back to the stories', back === 'true true,true', back);
+    await wait(6000);
+    const after = await early.run(dimmed);
+    check('one publisher slow: the arrows wake when the other stories arrive', after === 'false false,false false', after);
+    await early.close();
+    // Reduced motion makes each turn immediate, so every stop can be read right after the press
+    const phone = await openPage(port, 390, { slow: true, reduced: true });
+    const stops = await phone.run(`(() => {
+      const track = document.getElementById('news-track');
+      return ['next', 'next', 'next', 'prev'].map((way) => {
+        document.querySelector('#news [data-' + way + ']').click();
+        return Math.round(track.scrollLeft / (track.children[1].offsetLeft - track.children[0].offsetLeft));
+      }).join();
+    })()`);
+    check('one publisher slow: on a phone the arrows stop at the stories that have arrived', stops === '1,2,0,2', stops);
+    await phone.close();
     const late = await openPage(port, 1280, { slow: true, oneDown: true });
     check('one publisher fails late: the other is already shown', await late.run("document.querySelectorAll('#news .story').length === 3 && document.querySelectorAll('#news .story-waiting').length === 3"));
     await wait(6000);
@@ -726,10 +781,11 @@ try {
     const linked = await openPage(port, 390, { path: '#prayer' });
     const steps = await linked.run(`(async () => {
       const prayer = document.getElementById('prayer-dialog');
-      // An event that never comes must fail the check, not hang it
+      // An event that never comes must fail the check, not hang it. Each step settles for a moment: a dialog reports its
+      // closing a little late, and a form reopened before that would be cleared by it
       const soon = (start) => new Promise((done) => { setTimeout(done, 3000); start(done); });
-      const close = () => soon((done) => { prayer.addEventListener('close', done, { once: true }); prayer.close(); });
-      const follow = (go) => soon((done) => { addEventListener('hashchange', () => setTimeout(done), { once: true }); go(); });
+      const close = () => soon((done) => { prayer.addEventListener('close', () => setTimeout(done, 100), { once: true }); prayer.close(); });
+      const follow = (go) => soon((done) => { addEventListener('hashchange', () => setTimeout(done, 100), { once: true }); go(); });
       const inside = () => prayer.open && document.activeElement.id === 'prayer-title';
       const focus = document.activeElement.id || document.activeElement.tagName;
       const arrived = inside() && !document.getElementById('prayer-form').hidden;
