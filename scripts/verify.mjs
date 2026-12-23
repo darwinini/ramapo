@@ -311,7 +311,10 @@ try {
         if (await page.run("document.getElementById('news-track').scrollLeft") > before) break;
       }
       check('story photos load' + at, await page.run("document.querySelector('#news .story img').naturalWidth > 0"));
-      check('news moves on by itself' + at, await page.run("document.getElementById('news-track').scrollLeft") > before);
+      check('news moves on by itself' + at, await page.run("document.getElementById('news-track').scrollLeft") > before, await page.run(`(() => {
+        const track = document.getElementById('news-track');
+        return JSON.stringify({ before: ${before}, now: track.scrollLeft, top: Math.round(track.getBoundingClientRect().top), hidden: document.hidden, hover: track.matches(':hover'), focus: document.activeElement.id, dialog: !!document.querySelector('dialog[open]'), loading: track.closest('[data-carousel]').hasAttribute('data-loading'), button: document.querySelector('#news [data-toggle]').getAttribute('aria-label') });
+      })()`));
       await page.run("document.querySelector('#news [data-next]').click()");
       await wait(1200);
       const stopped = await page.run("document.getElementById('news-track').scrollLeft");

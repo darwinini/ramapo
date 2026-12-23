@@ -84,7 +84,7 @@
     const weeks = [];
     for (let n = first; n <= length; n += 7) weeks.push(drawWeek(n, length));
     byId('calendar-weeks').replaceChildren(names, ...weeks);
-    byId('calendar-note').textContent = inMonth(shown).length ? 'Choose an event to see its details.' : (shown === months[0] ? 'Nothing more is planned for ' : 'Nothing is planned yet for ') + say(shown + '-01', { month: 'long' }) + '.';
+    byId('calendar-note').textContent = inMonth(shown).length ? 'Choose an event or a marked day to see its details.' : (shown === months[0] ? 'Nothing more is planned for ' : 'Nothing is planned yet for ') + say(shown + '-01', { month: 'long' }) + '.';
     byId('month-before').disabled = shown === months[0];
     byId('month-after').disabled = shown === months[months.length - 1];
     const strip = byId('month-strip');
