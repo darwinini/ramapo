@@ -97,8 +97,14 @@ const misfiled = eventsHtml.split('<section class="month"').slice(1).flatMap((pa
   const heading = part.match(/<h2[^>]*>([^<]+)/)[1];
   return [...part.matchAll(/data-starts="([^"]+)"/g)].filter((m) => say(m[1], { month: 'long', year: 'numeric' }) !== heading).map((m) => m[1] + ' under ' + heading);
 });
-const menuless = [['index.html', html], ['events.html', eventsHtml], ['resources.html', resourcesHtml]].filter(([, page]) => !/<li><a href="\.\/events\.html"[^>]*>Events<\/a><\/li>/.test(page)).map(([path]) => path);
-check('"Events" in the menu opens the events page, from every page', !menuless.length, menuless.join(', '));
+const menus = [['index.html', html], ['events.html', eventsHtml], ['resources.html', resourcesHtml]].map(([path, page]) => [path, (page.match(/id="site-nav"[^]*?<\/nav>/) || [''])[0]]);
+const giving = (html.match(/href="(https:[^"]+)"[^>]*>Donate online/) || [])[1];
+for (const [name, to] of [['Events', './events.html'], ['Give', giving]]) {
+  const astray = menus.filter(([, menu]) => ((menu.match(new RegExp('<a href="([^"]*)"[^>]*>' + name + '<')) || [])[1] !== to || !to)).map(([path]) => path);
+  check('"' + name + '" in the menu goes straight to its page, from every page', !astray.length, astray.join(', '));
+}
+const silent = menus.filter(([, menu]) => !/target="_blank" rel="noopener noreferrer">Give<span class="visually-hidden"> \(opens in a new tab\)</.test(menu)).map(([path]) => path);
+check('"Give" in the menu opens a new tab, and says so', !silent.length, silent.join(', '));
 check('events page: each event is listed under its own month', !misfiled.length, misfiled.join(', '));
 const misdated = full.filter(([, starts, ends, , label], i) => {
   const [, month, first, lastMonth, last] = label.match(/([A-Z][a-z]{2}) (\d+)(?:–(?:([A-Z][a-z]{2}) )?(\d+))?/) || [];
