@@ -575,17 +575,24 @@ try {
       }
       return cut;
     })`;
-    for (const width of [320, 390, 700, 768, 900, 1100, 1280]) {
+    for (const width of [320, 360, 390, 700, 705, 768, 900, 1100, 1280]) {
       await Promise.all(PAGES.map(async (path) => {
         const page = await openPage(port, width, { path, reduced: true });
         const found = await page.run(`(async () => {
           const measure = ${measure};
-          // At the usual size first: an arrow with no room beside the words must be gone, not on a line of its own
-          const astray = [...document.querySelectorAll('.month .event')].filter((card) => {
+          // At both sizes: an arrow with no room beside the words must be gone, not on a line of its own
+          const strayArrows = () => [...document.querySelectorAll('.month .event')].filter((card) => {
             const box = card.getBoundingClientRect();
             const arrow = card.querySelector('.icon').getBoundingClientRect();
             return arrow.height && Math.abs(arrow.top + arrow.bottom - box.top - box.bottom) > 2;
           }).length;
+          const astray = strayArrows();
+          const cards = [...document.querySelectorAll('.month .event')];
+          const noArrow = innerWidth >= 700 && innerWidth < 900 && cards.some((card) => !card.querySelector('.icon').getBoundingClientRect().height);
+          // The front page heading against the largest section heading: never smaller from 150%, larger at 200%
+          const headings = () => ['#hero-title', 'main h2'].map((name) => Math.max(0, ...[...document.querySelectorAll(name)].filter((el) => el.offsetWidth).map((el) => parseFloat(getComputedStyle(el).fontSize))));
+          document.documentElement.style.fontSize = '150%';
+          const [heroAtHalf, sectionAtHalf] = headings();
           document.documentElement.style.fontSize = '200%';
           const about = document.getElementById('about');
           if (about) about.open = true;
@@ -598,9 +605,14 @@ try {
           const room = document.documentElement.clientWidth;
           const problems = measure(document.body);
           if (astray) problems.push('at the usual size, arrows not halfway down their card: ' + astray);
+          if (noArrow) problems.push('at the usual size, a card with room for its arrow has none');
+          if (strayArrows()) problems.push('arrows not halfway down their card: ' + strayArrows());
           const size = (el) => parseFloat(getComputedStyle(el).fontSize);
           const title = document.querySelector('h1');
           if (size(title) <= size(document.querySelector('main p'))) problems.push('the page heading is no larger than the text: ' + size(title));
+          const [hero, section] = headings();
+          if (hero && heroAtHalf < sectionAtHalf - 0.1) problems.push('at 150%, a section heading is larger than the front page heading: ' + sectionAtHalf + ' and ' + heroAtHalf);
+          if (hero && hero <= section) problems.push('the front page heading is not the largest: ' + hero + ' and ' + section);
           for (const phrase of document.querySelectorAll('#hero-title span')) {
             const lines = Math.round(phrase.getBoundingClientRect().height / parseFloat(getComputedStyle(phrase).lineHeight));
             if (lines > 2) problems.push('a hero phrase takes ' + lines + ' lines: ' + phrase.textContent);
@@ -626,6 +638,7 @@ try {
               document.getElementById('prayer-form').hidden = true;
               sent.hidden = false;
               problems.push(...measure(dialog).map((problem) => 'prayer sent ' + problem));
+              for (const pill of sent.querySelectorAll('.pill')) if (getComputedStyle(pill).textAlign !== 'center') problems.push('words not centered: ' + pill.textContent);
             }
             dialog.close();
           }
