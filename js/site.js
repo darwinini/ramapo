@@ -110,15 +110,31 @@
   const prayerDialog = byId('prayer-dialog');
   const prayerForm = byId('prayer-form');
   const prayerResult = byId('prayer-result');
-  document.querySelectorAll('[data-open-prayer]').forEach((button) => {
-    button.addEventListener('click', () => {
-      prayerForm.hidden = false;
-      prayerResult.hidden = true;
-      prayerDialog.showModal();
-    });
+  const openPrayer = () => {
+    if (prayerDialog.open) return;
+    prayerForm.hidden = false;
+    prayerResult.hidden = true;
+    prayerDialog.showModal();
+  };
+  document.querySelectorAll('[data-open-prayer]').forEach((button) => button.addEventListener('click', openPrayer));
+  // A shared link, the other pages' menus and search all end in #prayer: open the form itself
+  // Back takes #prayer away again: close the form with it, unless a request is half written (as in js/shared.js)
+  const openLinkedPrayer = () => {
+    if (location.hash === '#prayer') openPrayer();
+    else if (prayerDialog.open && (prayerForm.hidden || !byId('prayer-text').value.trim())) prayerDialog.close();
+  };
+  window.addEventListener('hashchange', openLinkedPrayer);
+  openLinkedPrayer();
+  // On arrival the browser jumps to #prayer after the form opens, which takes the focus out of it: give it back
+  window.addEventListener('load', () => {
+    if (prayerDialog.open && !prayerDialog.contains(document.activeElement)) byId('prayer-title').focus();
   });
   // A request is private: clear it on close so the next person on a shared phone cannot read it
   prayerDialog.addEventListener('close', () => {
+    // Drop #prayer, so a reload after closing stays closed and the same link opens the form again
+    if (location.hash === '#prayer') history.replaceState(history.state, '', location.pathname + location.search);
+    // A link, or the phone menu that has folded away, leaves no button to go back to: continue from the one in the Prayer requests section
+    if (document.activeElement === document.body) document.querySelector('#prayer [data-open-prayer]').focus({ preventScroll: true });
     prayerForm.reset();
     prayerEmail.href = churchEmail;
   });
