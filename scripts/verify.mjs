@@ -330,10 +330,14 @@ try {
       check('publisher text cannot run code' + at, await page.run("!window.hacked && !document.querySelector('#news [onerror]')"));
       const before = await page.run("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('news-track').scrollIntoView({ block: 'center' }); document.getElementById('news-track').scrollLeft");
       // The timer is 8 seconds; a busy computer may run late
+      let moved = 0;
       for (let i = 0; i < 36; i++) {
         await wait(500);
         if (await page.run("document.getElementById('news-track').scrollLeft") > before) break;
+        // News rests while it is off the screen, and the page above can still change height: bring it back
+        if (await page.run("(() => { const track = document.getElementById('news-track'); const box = track.getBoundingClientRect(); if (box.top >= 0 && box.bottom <= innerHeight) return false; track.scrollIntoView({ block: 'center' }); return true; })()")) moved++;
       }
+      if (moved) console.log('note  the page moved the news off the screen ' + moved + ' time(s)' + at);
       check('story photos load' + at, await page.run("document.querySelector('#news .story img').naturalWidth > 0"));
       check('news moves on by itself' + at, await page.run("document.getElementById('news-track').scrollLeft") > before, await page.run(`(() => {
         const track = document.getElementById('news-track');
