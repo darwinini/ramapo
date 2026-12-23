@@ -387,7 +387,7 @@ try {
     check('events page: a month can be chosen; a long event covers all its days' + at, await page.run(`(() => {
       document.querySelector('[aria-label^="January 2027"]').click();
       const days = [...document.querySelectorAll('a.day')].map((day) => +day.textContent);
-      return document.getElementById('calendar-month').textContent === 'January 2027' && document.activeElement.id === 'calendar-month' && String(days) === '2,6,7,8,9,10,11,12,13,14,15,16';
+      return document.getElementById('calendar-month').textContent === 'January 2027' && document.activeElement.getAttribute('aria-current') === 'true' && String(days) === '2,6,7,8,9,10,11,12,13,14,15,16';
     })()`));
     check('events page: days are easy to tap, no word is cut' + at, await page.run(`(() => {
       const wide = [...document.querySelectorAll('a.day')].every((day) => { const box = day.getBoundingClientRect(); return box.width >= 36 && box.height >= 44; });
@@ -431,6 +431,23 @@ try {
       return opened === 'January 2027' && month.textContent === 'February 2027' && document.activeElement === after;
     })()`));
     await page.close();
+  }
+  {
+    const first = await openPage(port, 390, { path: 'resources.html' });
+    await first.run("document.querySelector('.plan-check input').click()");
+    const second = await openPage(port, 390, { path: 'resources.html' });
+    check('reading plan: check marks are there on the next visit', await second.run("document.querySelector('.plan-check input').checked && document.getElementById('plan-count').textContent === '1 of 87 chapters read.'"));
+    check('reading plan: it says so when the browser cannot save the marks', await second.run(`(() => {
+      Storage.prototype.setItem = () => { throw new Error('full'); };
+      const before = document.getElementById('plan-kept').textContent;
+      document.querySelectorAll('.plan-check input')[1].click();
+      return before.includes('kept on this device') && document.getElementById('plan-kept').textContent.includes('not saving');
+    })()`));
+    await second.close();
+    await first.run("window.old = true; Date.prototype.toLocaleDateString = () => '2027-01-02'; document.dispatchEvent(new Event('visibilitychange'))");
+    await wait(1500);
+    check('reading plan: a page left open moves on to the new day', await first.run("!window.old && !!document.querySelector('.plan-check')"));
+    await first.close();
   }
   for (const [now, left, line] of [['2027-01-05T17:00:00Z', 1, false], ['2027-01-20T17:00:00Z', 0, true]]) {
     const page = await openPage(port, 390, { path: 'events.html', now });

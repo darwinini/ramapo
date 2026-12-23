@@ -96,7 +96,7 @@
       button.append(make('small', '', count ? count + (count > 1 ? ' events' : ' event') : ''));
       button.setAttribute('aria-label', say(month + '-01', { month: 'long', year: 'numeric' }) + (count ? ', ' + count + (count > 1 ? ' events' : ' event') : ''));
       if (month === shown) button.setAttribute('aria-current', 'true');
-      button.addEventListener('click', () => { shown = month; draw(); byId('calendar-month').focus({ preventScroll: true }); });
+      button.addEventListener('click', () => { shown = month; draw(); focusMonth(); });
       item.append(button);
       return item;
     }));
@@ -104,10 +104,11 @@
     strip.scrollLeft = current.offsetLeft - strip.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
   };
   // The month's name is read out as it changes, so focus stays on the arrow until there is no further month
+  const focusMonth = () => byId('month-strip').querySelector('[aria-current]').focus({ preventScroll: true });
   const step = (by) => {
     shown = months[months.indexOf(shown) + by];
     draw();
-    if (document.activeElement === document.body || document.activeElement.disabled) byId('calendar-month').focus({ preventScroll: true });
+    if (document.activeElement === document.body || document.activeElement.disabled) focusMonth();
   };
   byId('month-before').addEventListener('click', () => step(-1));
   byId('month-after').addEventListener('click', () => step(1));

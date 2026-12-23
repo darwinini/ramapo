@@ -9,10 +9,10 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=15a714cc">
-  <link rel="stylesheet" href="./css/site.css?v=15a714cc">
-  <script src="./js/shared.js?v=15a714cc" defer></script>
-  <script src="./js/resources.js?v=15a714cc" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=4d3004fe">
+  <link rel="stylesheet" href="./css/site.css?v=4d3004fe">
+  <script src="./js/shared.js?v=4d3004fe" defer></script>
+  <script src="./js/resources.js?v=4d3004fe" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -74,9 +74,10 @@
           </div>
         </div>
         <div class="plan-progress" id="plan-progress" hidden>
-          <p><strong id="plan-count" role="status"></strong> <span class="muted">Your check marks are kept on this device only.</span></p>
+          <p><strong id="plan-count" role="status"></strong> <span class="muted" id="plan-kept" role="status">Your check marks are kept on this device only.</span></p>
           <progress id="plan-bar" max="87" value="0" aria-labelledby="plan-count"></progress>
         </div>
+        <p class="muted plan-note">Choose a chapter to read it online. It opens in a new tab.</p>
         <div class="plan-months">
           <details class="plan-month plan-one" id="plan-january" open>
             <summary><h3>January</h3><span>31 chapters</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
