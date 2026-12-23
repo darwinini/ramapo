@@ -104,6 +104,7 @@
   --column-least: 14rem;    /* least width of a worship time, ministry or footer column */
   --story-text: 16rem; /* room held under a story photo while it loads; measured 2026-12-14 */
   --hero-fit: 0.093;        /* hero heading per pixel of room: its longest phrase is 10.44em wide (measured 2026-12-22), kept 3% under */
+  --hero-least: 1.625rem;   /* 26, what the hero heading measures on a 320px phone at the usual text size; from there it grows with the text */
   --heading-fit: 0.16;      /* keeps "Experience" inside the margins on a 320px phone at twice the text size */
   --title-fit: 0.095;       /* small headings beside an arrow or a close button, and news headlines: keeps "congregation" and "Christmas" whole on a 320px phone at twice the text size */
   --email-fit: 0.085;       /* keeps "ramaposdachurch@" whole on a 320px phone */

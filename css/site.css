@@ -30,7 +30,9 @@ h1, h2 {
   text-wrap: balance;
 }
 /* Each phrase keeps its own line on a phone: the longest is 10.44 times the font size wide (measured 2026-12-22), kept 3% under the room */
-h1 { font-size: min(var(--size-5), calc((100vw - 2 * var(--margin-phone)) * var(--hero-fit))); }
+h1 { font-size: max(var(--size-4), min(var(--size-5), calc((100vw - 2 * var(--margin-phone)) * var(--hero-fit)))); }
+/* The three lines of the front page start smaller, so they get their own floor: large text wraps them, and never leaves them below the text under them */
+#hero-title { font-size: max(var(--hero-least), min(var(--size-5), calc((100vw - 2 * var(--margin-phone)) * var(--hero-fit)))); }
 h1 span { display: block; }
 .nowrap { white-space: nowrap; }
 h2 { font-size: min(var(--size-4), 100vw * var(--heading-fit)); }
@@ -306,7 +308,6 @@ main:focus, #prayer-result:focus { outline: none; }
 /* Styled after the calendar in the approved website editor (Darwin Garcia, 2026-12-23) */
 .events-top { padding-block: var(--space-5) var(--space-3); }
 .events-top .section-head { margin-bottom: var(--space-3); }
-.events-top h1 { font-size: max(var(--size-4), min(var(--size-5), calc((100vw - 2 * var(--margin-phone)) * var(--hero-fit)))); }
 /* Same pill at the usual size; when large text wraps the words, the corners stay clear of them */
 .events-top .pill { padding-block: var(--space-2); border-radius: calc(var(--target) / 2); line-height: var(--leading-tight); }
 .calendar { padding-top: var(--space-4); }
@@ -352,7 +353,7 @@ a.day:hover { box-shadow: inset 0 0 0 var(--line-width) var(--accent); }
 #calendar-note { margin-top: var(--space-3); }
 .months { display: grid; gap: var(--space-5); }
 .month h2 { margin-bottom: var(--space-3); font-size: var(--size-4); }
-.month li { scroll-margin-top: var(--space-3); }
+.month li { container: event-card / inline-size; scroll-margin-top: var(--space-3); }
 .month .event-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); border: 0; }
 .month .event { display: flex; flex-wrap: wrap; align-items: start; height: 100%; padding: var(--space-3); border: var(--line-width) solid var(--hair); border-radius: var(--radius-card); background: var(--field); transition: border-color var(--duration) var(--ease); }
 .month .event:hover { border-color: var(--accent); }
@@ -648,7 +649,7 @@ li[data-find], figure[data-find], details[data-find] { scroll-margin-top: var(--
 }
 @media (min-width: 1100px) {
   .month-strip { margin-inline: 0; padding-inline: 0; }
-  h1 { max-width: var(--letter); font-size: var(--size-6); }
+  h1, #hero-title { max-width: var(--letter); font-size: var(--size-6); }
   h2 { font-size: var(--size-5); }
   .section { padding-block: var(--space-6); }
   .events-top { padding-block: var(--space-5) var(--space-3); }
@@ -698,6 +699,13 @@ li[data-find], figure[data-find], details[data-find] { scroll-margin-top: var(--
 @container studies (max-width: 19.9375rem) {
   .studies > li { grid-template-columns: minmax(0, 1fr); }
   .studies img { height: auto; aspect-ratio: 3 / 2; }
+}
+/* A card too narrow for flyer, words and arrow in one row: the arrow goes, and when the words drop under the flyer they stay close to it, with the spare height of the shorter card below them */
+@media (min-width: 900px) {
+  @container event-card (max-width: 25rem) {
+    .month .event { align-content: start; row-gap: var(--space-3); }
+    .month .event .icon { display: none; }
+  }
 }
 @container event-list (max-width: 14rem) {
   .event { grid-template-columns: minmax(0, 1fr); }
