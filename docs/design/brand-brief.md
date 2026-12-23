@@ -20,13 +20,13 @@ Personality, 1–5: sincerity 5 · competence 3 · sophistication 2 · ruggednes
 | Blue | `#256898` | Kept, for actions only | Approved; sits beside the logo's `#2F557F`; white on it is 5.98:1 (B, C) |
 | Cream | Near-grey `#FAF9F6` | **Warmer** `#FBF7EF`, `#F3ECDF` | Approved as warm; today's reads as grey. Warm neutrals suit "sincere" (A) |
 | Gold labels | 3.79–4.06:1, fails | `#7E5C1E`, **5.20:1 or better** | Contrast drives legibility (A) |
-| Shape | Pills, 5 radii, shadows | 8px corners on controls and small pictures, 16px on cards and large pictures, outlined pills for secondary actions (Darwin Garcia, 2026-12-13); no card shadows | Soft, not bubbly; spacing does the grouping (A) |
+| Shape | Pills, 5 radii, shadows | Every button is a pill, round when it holds only an icon (Darwin Garcia, 2026-12-23); 8px corners on form fields and small pictures, 16px on cards and large pictures; no card shadows | Soft, not bubbly; spacing does the grouping (A) |
 | Motion | Cards lift, zoom, fade in | Lake video and the news carousel only; 200ms colour changes | Calm; the two are never on screen together (B) |
 
 ## Layout rules
 - **One left edge** for everything, hero included: 20px margin on phones, 40px on tablets, 1120px column on desktop. Exception: the three club cards (section 9) are centred.
 - **One spacing scale:** 4, 8, 16, 24, 40, 64, 96. Each section has 40 above and below on phones, 64 on desktop (tightened 2026-12-13; Darwin Garcia found the gaps too large).
-- **One button:** solid blue, 48px tall, 8px corners; white on the lake. Every other action is an outlined blue pill, 44px tall, that fills on hover (Darwin Garcia, 2026-12-13); the email address stays a plain link.
+- **One button:** a solid blue pill, 48px tall; on the lake it is white with deep blue words. Every other action is an outlined blue pill, 44px tall, that fills on hover (Darwin Garcia, 2026-12-13); the email address stays a plain link. The search bar on the lake is a pill of tinted glass with a fine white edge (2026-12-23); in the search box, focus is a 2px blue line under the words instead of the usual 3px outline.
 - **Six type sizes, two weights.** Sentence case; no spaced-out capitals.
 - **The hero heading keeps one line per phrase** (Darwin Garcia, 2026-12-22). Below about 470px it scales with the screen, so on a 320px phone it is 26px, 2px under the section headings. Accepted over a fourth line.
 - **Said twice on purpose** (Darwin Garcia): the Saturday time and the address in the hero and again below (decided at the start), and Sabbath School and Adventist Youth in both Worship times (when) and Church ministries (what), decided 2026-12-22.

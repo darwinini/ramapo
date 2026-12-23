@@ -79,7 +79,7 @@
 
   /* Shape, targets, motion */
   --radius: 0.5rem;
-  --radius-pill: 999px; /* secondary actions */
+  --radius-pill: 999px; /* every button, and the search bar */
   --radius-card: 1rem; /* cards and large pictures */
   --target: 2.75rem; /* 44 minimum */
   --button: 3rem;    /* 48 */
