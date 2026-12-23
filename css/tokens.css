@@ -16,6 +16,13 @@
   --label-on-deep: #EBD4A7; /* 8.04 on deep */
   --burgundy: #7A2230;      /* white on it 10.0; reading plan */
   --green: #2C5E4A;         /* white on it 7.48; reading plan */
+  /* Kinds of event, from the approved website editor (Darwin Garcia, 2026-12-23): a pale tint, its edge, and a strong color for the time, the hover edge and the ring in the legend */
+  --sky: #E8F1F8;           /* worship, under deep blue */
+  --sky-line: #B3CFE3;
+  --rose: #F9EBED;          /* music, under burgundy */
+  --rose-line: #E3BFC5;
+  --hair: #E6DFD1;          /* the finest edge, on cards; decorative only */
+  --veil: rgb(255 255 255 / 0.14); /* the chosen month, on deep blue */
   --line: #D9D0C0;          /* decorative hairline only */
   --control: #857B6A;       /* field borders, 3.55 on sand, 4.17 on the white field */
   --danger: #A32D22;        /* 6.65 on cream; always with words */
@@ -33,6 +40,7 @@
   /* Type */
   --font-display: "Noto Serif", Georgia, serif;
   --font-body: "Noto Sans", system-ui, sans-serif;
+  --size-0: 0.75rem;   /* 12 inside the calendar on phones, nowhere else */
   --size-1: 0.875rem;  /* 14 labels, captions */
   --size-2: 1.0625rem; /* 17 body */
   --size-3: 1.25rem;   /* 20 row titles */
@@ -40,6 +48,7 @@
   --size-5: 2.5rem;    /* 40 phone hero, desktop section headings */
   --size-6: 3.5rem;    /* 56 desktop hero */
   --weight-regular: 400;
+  --weight-medium: 500; /* the calendar and its cards */
   --weight-strong: 600;
   --leading-tight: 1.2;
   --leading-body: 1.6;
@@ -62,7 +71,20 @@
   --search: 56rem;
   --search-height: 36rem;
   --preview: 20rem;
+  --day-fit: 0.044;         /* the calendar's text grows with a reader's text size only as far as a seventh of the screen allows; the list below grows in full */
+  --day-event-fit: 0.0375;
+  --day-event-fit-wide: 0.02;
+  --day-gap-fit: 0.0125;
+  --day-inset-fit: 0.005;
+  --calendar-edge-fit: 0.0625;
+  --calendar-edge-fit-wide: 0.0572;
+  --month-fit: 0.125;       /* keeps "September 2027" on one line beside the arrows on a 320px phone */
   --thumb: 4rem;
+  --flyer: 8.5rem;          /* flyer on an event card */
+  --flyer-phone: 4.5rem;
+  --event-words: 10rem;     /* least room for the words beside a flyer */
+  --day-picture: 4.5rem;
+  --dot: 0.75rem;
   --header: 4.5rem;
   --logo: 3rem;
   --hero: 35rem;
@@ -78,6 +100,7 @@
   --mark: 2px;
 
   /* Shape, targets, motion */
+  --radius-tight: 0.3125rem; /* an event inside a day */
   --radius: 0.5rem;
   --radius-pill: 999px; /* every button, and the search bar */
   --radius-card: 1rem; /* cards and large pictures */

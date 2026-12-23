@@ -16,10 +16,10 @@
   <link rel="icon" href="./assets/ramapo-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/fonts/noto-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=6d9a0acd">
-  <link rel="stylesheet" href="./css/site.css?v=6d9a0acd">
-  <script src="./js/shared.js?v=6d9a0acd" defer></script>
-  <script src="./js/events.js?v=6d9a0acd" defer></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=54e3f3a4">
+  <link rel="stylesheet" href="./css/site.css?v=54e3f3a4">
+  <script src="./js/shared.js?v=54e3f3a4" defer></script>
+  <script src="./js/events.js?v=54e3f3a4" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -56,23 +56,28 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="section section-deep">
-      <div class="wrap section-head">
-        <h1>Church events</h1>
-        <p id="events-line">What is coming up at Ramapo. More dates are added as they are planned.</p>
-        <a class="pill" href="./#worship">See weekly worship times</a>
+    <section class="section section-deep events-top">
+      <div class="wrap">
+        <div class="section-head">
+          <h1>Church events</h1>
+          <p id="events-line">What is coming up at Ramapo. More dates are added as they are planned.</p>
+          <a class="pill" href="./#worship">See weekly worship times</a>
+        </div>
+        <ul class="month-strip" id="month-strip" aria-label="Choose a month" hidden></ul>
       </div>
     </section>
 
-    <!-- js/events.js draws the calendar from the list below, so an event is written once, as a row -->
-    <section class="section" id="calendar" aria-labelledby="calendar-month" hidden>
+    <!-- js/events.js draws the calendar from the list below, so an event is written once, as a card.
+         data-kind gives its color (music or worship; a new kind needs its name in js/events.js and its colors in css/site.css).
+         data-picture is a 2:1 strip of the flyer without its date; leave it out when no part of the flyer crops well -->
+    <section class="section calendar" id="calendar" aria-labelledby="calendar-month" hidden>
       <div class="wrap">
         <div class="calendar-head">
           <h2 id="calendar-month" aria-live="polite"></h2>
-          <button type="button" class="icon-button" id="month-before" aria-label="Month before"><svg class="icon is-flipped" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <button type="button" class="icon-button" id="month-after" aria-label="Month after"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="icon-button" id="month-before" aria-label="Previous month"><svg class="icon is-flipped" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="icon-button" id="month-after" aria-label="Next month"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
         </div>
-        <ul class="month-strip" id="month-strip" aria-label="Choose a month"></ul>
+        <ul class="kinds" id="calendar-kinds" aria-label="What the colors mean"></ul>
         <div id="calendar-weeks"></div>
         <p class="muted" id="calendar-note" role="status"></p>
       </div>
@@ -83,19 +88,19 @@
           <section class="month" aria-labelledby="december-2026">
             <h2 id="december-2026">December 2026</h2>
             <ul class="event-list">
-              <li id="christmas-program" data-starts="2026-12-26" data-ends="2026-12-26"><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-flyer="Christmas Program">
-                <img src="./assets/thumbs/christmas-calendar-2026.webp" width="176" height="176" loading="lazy" alt="">
-                <span class="event-text"><span class="label tabular">Saturday, Dec 26 · <span data-time>11:45 AM</span></span><span class="event-title">Christmas Program</span><span class="muted">The annual Ramapo Christmas program.</span></span>
+              <li id="christmas-program" data-kind="music" data-starts="2026-12-26" data-ends="2026-12-26"><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-flyer="Christmas Program">
+                <img src="./assets/thumbs/card-christmas-calendar-2026.webp" width="400" height="600" loading="lazy" alt="">
+                <span class="event-text"><span class="label tabular">Saturday, <span class="nowrap">Dec 26</span> · <span data-time>11:45 AM</span></span><span class="event-title">Christmas Program</span><span class="muted">The annual Ramapo Christmas program.</span></span>
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
               </a></li>
-              <li id="carol-service" data-starts="2026-12-26" data-ends="2026-12-26"><a class="event" href="./assets/flyers/christmas-carol-dec-26.webp" data-flyer="Christmas Carol Service">
-                <img src="./assets/thumbs/christmas-carol-dec-26.webp" width="176" height="176" loading="lazy" alt="">
-                <span class="event-text"><span class="label tabular">Saturday, Dec 26 · <span data-time>3:00 PM</span></span><span class="event-title">Christmas Carol Service</span><span class="muted">Held off-site at The Sentinel of Rockland, 200 Rella Blvd, Montebello, with the Ramapo music groups.</span></span>
+              <li id="carol-service" data-kind="music" data-picture="./assets/thumbs/day-christmas-carol-dec-26.webp" data-starts="2026-12-26" data-ends="2026-12-26"><a class="event" href="./assets/flyers/christmas-carol-dec-26.webp" data-flyer="Christmas Carol Service">
+                <img src="./assets/thumbs/card-christmas-carol-dec-26.webp" width="400" height="566" loading="lazy" alt="">
+                <span class="event-text"><span class="label tabular">Saturday, <span class="nowrap">Dec 26</span> · <span data-time>3:00 PM</span></span><span class="event-title">Christmas Carol Service</span><span class="muted">Held off-site at The Sentinel of Rockland, 200 Rella Blvd, Montebello, with the Ramapo music groups.</span></span>
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
               </a></li>
-              <li id="end-of-year-prayer" data-starts="2026-12-31" data-ends="2026-12-31"><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-flyer="End of Year Prayer Service">
-                <img src="./assets/thumbs/christmas-calendar-2026.webp" width="176" height="176" loading="lazy" alt="">
-                <span class="event-text"><span class="label tabular">Thursday, Dec 31 · <span data-time>7:30 PM</span></span><span class="event-title">End of Year Prayer Service</span></span>
+              <li id="end-of-year-prayer" data-kind="worship" data-starts="2026-12-31" data-ends="2026-12-31"><a class="event" href="./assets/flyers/christmas-calendar-2026.webp" data-flyer="End of Year Prayer Service">
+                <img src="./assets/thumbs/card-christmas-calendar-2026.webp" width="400" height="600" loading="lazy" alt="">
+                <span class="event-text"><span class="label tabular">Thursday, <span class="nowrap">Dec 31</span> · <span data-time>7:30 PM</span></span><span class="event-title">End of Year Prayer Service</span></span>
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
               </a></li>
             </ul>
@@ -103,14 +108,14 @@
           <section class="month" aria-labelledby="january-2027">
             <h2 id="january-2027">January 2027</h2>
             <ul class="event-list">
-              <li id="ten-days-of-prayer" data-starts="2027-01-06" data-ends="2027-01-16"><a class="event" href="./assets/flyers/ten-days-of-prayer-2027.webp" data-flyer="Ten Days of Prayer 2027">
-                <img src="./assets/thumbs/ten-days-of-prayer-2027.webp" width="176" height="176" loading="lazy" alt="">
+              <li id="ten-days-of-prayer" data-kind="worship" data-starts="2027-01-06" data-ends="2027-01-16"><a class="event" href="./assets/flyers/ten-days-of-prayer-2027.webp" data-flyer="Ten Days of Prayer 2027">
+                <img src="./assets/thumbs/card-ten-days-of-prayer-2027.webp" width="400" height="510" loading="lazy" alt="">
                 <span class="event-text"><span class="label tabular">Jan 6–16</span><span class="event-title">Ten Days of Prayer 2027</span><span class="muted">Theme: All Things New</span></span>
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
               </a></li>
-              <li id="prayer-and-fasting" data-starts="2027-01-16" data-ends="2027-01-16"><a class="event" href="./assets/flyers/fasting-prayer-2027.webp" data-flyer="Prayer &amp; Fasting Sabbath" data-note="The date is Saturday, January 16. The flyer shows January 2 by mistake.">
-                <img src="./assets/thumbs/fasting-prayer-2027.webp" width="176" height="176" loading="lazy" alt="">
-                <span class="event-text"><span class="label tabular">Saturday, Jan 16 · <span data-time>11:45 AM</span></span><span class="event-title">Prayer &amp; Fasting Sabbath</span><span class="muted">Theme: United in Prayer</span></span>
+              <li id="prayer-and-fasting" data-kind="worship" data-picture="./assets/thumbs/day-fasting-prayer-2027.webp" data-starts="2027-01-16" data-ends="2027-01-16"><a class="event" href="./assets/flyers/fasting-prayer-2027.webp" data-flyer="Prayer &amp; Fasting Sabbath" data-note="The date is Saturday, January 16. The flyer shows January 2 by mistake.">
+                <img src="./assets/thumbs/card-fasting-prayer-2027.webp" width="400" height="400" loading="lazy" alt="">
+                <span class="event-text"><span class="label tabular">Saturday, <span class="nowrap">Jan 16</span> · <span data-time>11:45 AM</span></span><span class="event-title">Prayer &amp; Fasting Sabbath</span><span class="muted">Theme: United in Prayer</span></span>
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
               </a></li>
             </ul>
