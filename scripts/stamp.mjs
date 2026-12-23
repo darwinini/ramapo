@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-export const PAGES = ['index.html', 'events.html', 'resources.html'];
+export const PAGES = ['index.html', 'events.html', 'resources.html', '404.html'];
 export const stamped = (root, name = 'index.html') => {
   const hash = createHash('sha256');
   for (const folder of ['css', 'js']) {

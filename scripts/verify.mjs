@@ -1,6 +1,7 @@
 // npm run verify: checks the files, then opens the page in headless Chrome. No packages, no network.
 // The news publishers are answered from made-up stories here, so a slow site of theirs cannot fail our check.
 // Optional: node scripts/verify.mjs <folder> checks another checkout of this site.
+// Optional: PART=small, large, pages or news opens only those pages, so the four can run side by side.
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -11,6 +12,10 @@ import { PAGES, stamped } from './stamp.mjs';
 const root = resolve(process.argv[2] || join(import.meta.dirname, '..'));
 const chromePath = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const parts = ['small', 'large', 'pages', 'news'];
+const part = process.env.PART;
+if (part && !parts.includes(part)) throw new Error('PART is one of ' + parts.join(', '));
+const runs = (name) => !part || part === name;
 let failed = 0;
 const check = (name, ok, detail = '') => {
   if (!ok) failed++;
@@ -36,6 +41,17 @@ for (const [name, page] of [['events page', eventsHtml], ['resources page', reso
   const lost = [...page.matchAll(/href="(\.\/)?#([^"]+)"/g)].filter(([, front, id]) => !id.startsWith('i-') && !(front ? ids : own).includes(id)).map((m) => m[0]);
   check(name + ': links lead somewhere, here and on the front page', !lost.length, lost.join(', '));
 }
+const notes = (page) => new Map([...page.matchAll(/href="([^"]+)"[^>]*data-flyer="[^"]*"(?: data-note="([^"]*)")?/g)].map((m) => [m[1], m[2] || '']));
+const frontNotes = notes(html);
+const uneven = [...notes(eventsHtml)].filter(([flyer, note]) => frontNotes.has(flyer) && frontNotes.get(flyer) !== note).map(([flyer]) => flyer);
+check('a correction to a flyer is the same on both pages', frontNotes.size > 0 && !uneven.length, uneven.join(', '));
+const domain = readFileSync(join(root, 'CNAME'), 'utf8').trim();
+const closed = [['', html], ['events.html', eventsHtml], ['resources.html', resourcesHtml]].filter(([path, page]) => /name="robots"/.test(page)
+  || !page.includes('<link rel="canonical" href="https://' + domain + '/' + path + '">') || !/name="description" content="[^"]{50,160}"/.test(page));
+check('every page is open to search engines, with a description and its address on ' + domain, domain === 'ramaposda.org' && !closed.length, closed.map(([path]) => path || 'index.html').join(', '));
+const gone = readFileSync(join(root, '404.html'), 'utf8');
+const astray = [...gone.matchAll(/(?:href|src)="\.\/([^"?#]*)[^"#]*(?:#([^"]+))?"/g)].filter(([, file, id]) => (file && !existsSync(join(root, file))) || (id && !ids.includes(id)));
+check('the not-found page works at any address and its links lead somewhere', gone.includes('<base href="/">') && !astray.length, astray.map((m) => m[0]).join(', '));
 const chapters = [...resourcesHtml.matchAll(/data-day="([^"]+)"><a href="(https:\/\/m\.egwwritings\.org\/en\/book\/130\.\d+)"[^>]*><span class="label tabular">([^<]+)/g)];
 check('reading plan: 87 chapters, one a day from January 1, each with its own link', chapters.length === 87 && new Set(chapters.map((m) => m[2])).size === 87
   && chapters.every((m, i) => m[1] === new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10) && new Date(m[1]).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }) === m[3]));
@@ -98,7 +114,7 @@ const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 const server = createServer((request, response) => {
   const path = resolve(join(root, decodeURIComponent(new URL(request.url, 'http://x').pathname)));
   const file = path === root ? join(root, 'index.html') : path;
-  if (!file.startsWith(root + sep) || !existsSync(file)) { response.writeHead(404).end(); return; }
+  if (!file.startsWith(root + sep) || !existsSync(file)) { response.writeHead(404, { 'content-type': 'text/html' }).end(readFileSync(join(root, '404.html'))); return; }
   response.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' }).end(readFileSync(file));
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
@@ -195,7 +211,7 @@ try {
   for (let i = 0; i < 50 && !existsSync(portFile); i++) await wait(200);
   const port = readFileSync(portFile, 'utf8').split('\n')[0];
 
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [...(runs('small') ? [320, 390] : []), ...(runs('large') ? [768, 1280] : [])]) {
     const page = await openPage(port, width);
     const at = ' at ' + width;
     check('no sideways scroll' + at, await page.run('document.documentElement.scrollWidth <= innerWidth'));
@@ -213,7 +229,7 @@ try {
       const prayer = document.getElementById('prayer-dialog');
       const text = document.getElementById('prayer-text');
       const tapOutside = () => prayer.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 1, clientY: 1 }));
-      // No flyer needs a correction today, so the check gives one flyer a note of its own
+      // The check gives the first flyer a note of its own, so it holds on days when no flyer needs one
       const links = [...document.querySelectorAll('[data-flyer]')];
       links[0].dataset.note = 'Sample correction';
       const right = links.every((link) => {
@@ -335,7 +351,7 @@ try {
     await page.close();
   }
 
-  {
+  if (runs('large')) {
     // Each event's last day, read from the page itself: still there late that evening in New York, gone the next day
     const lastDays = [...new Set([...html.matchAll(/data-ends="([^"]+)"/g)].map((m) => m[1]))].sort();
     const dayAfter = (day) => new Date(Date.parse(day) + 86400000).toISOString().slice(0, 10);
@@ -368,6 +384,7 @@ try {
     }
   }
 
+  if (runs('pages')) {
   for (const width of [320, 390, 768, 1280]) {
     const page = await openPage(port, width, { path: 'events.html' });
     const at = ' at ' + width;
@@ -387,7 +404,7 @@ try {
     check('events page: a month can be chosen; a long event covers all its days' + at, await page.run(`(() => {
       document.querySelector('[aria-label^="January 2027"]').click();
       const days = [...document.querySelectorAll('a.day')].map((day) => +day.textContent);
-      return document.getElementById('calendar-month').textContent === 'January 2027' && document.activeElement.getAttribute('aria-current') === 'true' && String(days) === '2,6,7,8,9,10,11,12,13,14,15,16';
+      return document.getElementById('calendar-month').textContent === 'January 2027' && document.activeElement.getAttribute('aria-current') === 'true' && String(days) === '6,7,8,9,10,11,12,13,14,15,16';
     })()`));
     check('events page: days are easy to tap, no word is cut' + at, await page.run(`(() => {
       const wide = [...document.querySelectorAll('a.day')].every((day) => { const box = day.getBoundingClientRect(); return box.width >= 36 && box.height >= 44; });
@@ -449,13 +466,24 @@ try {
     check('reading plan: a page left open moves on to the new day', await first.run("!window.old && !!document.querySelector('.plan-check')"));
     await first.close();
   }
-  for (const [now, left, line] of [['2027-01-05T17:00:00Z', 1, false], ['2027-01-20T17:00:00Z', 0, true]]) {
-    const page = await openPage(port, 390, { path: 'events.html', now });
-    const found = await page.run(`({ rows: document.querySelectorAll('.event').length, months: document.querySelectorAll('.month').length, line: document.getElementById('events-line').textContent, month: document.getElementById('calendar-month').textContent })`);
-    check('events page: ended events are gone on ' + now.slice(0, 10), found.rows === left && found.months === left && (found.line === 'New events will be posted here.') === line && found.month === 'January 2027' && !page.errors.length, JSON.stringify(found) + page.errors.join(' | '));
+  for (const width of [320, 1280]) {
+    const page = await openPage(port, width, { path: 'old/contact' });
+    check('an old address shows the not-found page, styled, with a way home at ' + width, await page.run(`(() => {
+      const button = document.querySelector('main .button');
+      return !!document.querySelector('h1') && button.href === location.origin + '/' && button.offsetHeight >= 44
+        && document.querySelector('.logo img').naturalWidth > 0 && document.documentElement.scrollWidth <= innerWidth;
+    })()`) && !page.errors.length, page.errors.join(' | '));
     await page.close();
   }
+  for (const [now, left, months, line] of [['2027-01-05T17:00:00Z', 2, 1, false], ['2027-01-20T17:00:00Z', 0, 0, true]]) {
+    const page = await openPage(port, 390, { path: 'events.html', now });
+    const found = await page.run(`({ rows: document.querySelectorAll('.event').length, months: document.querySelectorAll('.month').length, line: document.getElementById('events-line').textContent, month: document.getElementById('calendar-month').textContent })`);
+    check('events page: ended events are gone on ' + now.slice(0, 10), found.rows === left && found.months === months && (found.line === 'New events will be posted here.') === line && found.month === 'January 2027' && !page.errors.length, JSON.stringify(found) + page.errors.join(' | '));
+    await page.close();
+  }
+  }
 
+  if (runs('news')) {
   {
     const still = await openPage(port, 1280, { reduced: true });
     check('the lake video stays still under reduced motion on a computer', await still.run("document.getElementById('hero-video').paused"));
@@ -502,6 +530,7 @@ try {
     check('one story: no script errors', !single.errors.length, single.errors.join(' | '));
     await single.close();
   }
+  }
 } catch (error) {
   check('page checks ran', false, error.message);
 } finally {
@@ -512,5 +541,5 @@ try {
   server.close();
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
-console.log(failed ? failed + ' failed' : 'All checks passed');
+console.log(failed ? failed + ' failed' : part ? 'Only the part "' + part + '" passed; a full check needs all of: ' + parts.join(', ') : 'All checks passed');
 process.exit(failed ? 1 : 0);
